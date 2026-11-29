@@ -26,7 +26,7 @@ export default function Navbar({ onOpenSearch }) {
     { name: 'Beranda', href: isHomePage ? '#beranda' : '/' },
     { name: 'Tentang & Sejarah', href: isHomePage ? '#tentang' : '/#tentang' },
     { name: 'Pilihan Spot', href: isHomePage ? '#kategori' : '/#kategori' },
-    // { name: 'Homestay', isRoute: true, href: '/homestay' },
+    { name: 'Homestay', isRoute: true, href: '/homestay' },
     // { name: 'Transportasi', isRoute: true, href: '/transportasi' },
     { name: 'Kuliner', isRoute: true, href: '/kuliner' },
     { name: 'Link Hub', href: isHomePage ? '#linkhub' : '/#linkhub' },
