@@ -12,13 +12,16 @@ Website profil ekowisata modern, mewah, elegan, dan berbasis data otentik desa. 
 
 1. **100% Data Faktual & Terverifikasi**:
    - Seluruh konten bersumber langsung dari arsip dokumentasi resmi Desa Sangkuliman dan Pokdarwis BMT.
-   - Tidak ada harga atau booking fiktif. Seluruh tombol diarahkan untuk konsultasi langsung via WhatsApp Pokdarwis BMT dengan pesan otomatis kontekstual.
+   - Tarif resmi hanya ditampilkan pada halaman/seksi **Transportasi** dan **Homestay** (dilengkapi catatan bahwa tarif dapat berubah sewaktu-waktu). Seluruh tombol diarahkan ke form singkat **"Tanyakan / Rencanakan Kunjungan"** sebelum terhubung ke WhatsApp Pokdarwis BMT.
    - Menyajikan sejarah relokasi 220 KK dari Desa Pela sejak 1986, peresmian 30 Mei 1990 oleh Mensos Prof. Haryati Soebadio, penataan seragam KKN Haryono, dan pelopor air bersih mandiri sejak 1988.
 
 2. **Arsitektur Multi-Halaman Dinamis (React Router)**:
-   - `/` : **Beranda (Landing Page)** lengkap dengan Hero, Pill Bar, Tentang & Sejarah Desa, Direktori Destinasi, Pengalaman Lokal, Siklus 3 Musim Danau, Wisata Bertanggung Jawab, Central Link Hub, dan Mitra Resmi.
+   - `/` : **Beranda (Landing Page)** lengkap dengan Hero, Pill Bar, Tentang & Sejarah Desa, Direktori Destinasi, Pratinjau 3 Homestay & Kartu Transportasi, Pengalaman Lokal, Siklus 3 Musim Danau, Wisata Bertanggung Jawab, Central Link Hub, dan Mitra Resmi.
    - `/destinasi/:slug` : **Halaman Detail Destinasi Editorial Dinamis** menggunakan sistem _Content Blocks_ (FullText, Split Zigzag, Gallery Carousel dengan Lightbox, Quick Info, Edukasi Alat Nelayan, dan Mitos/Legenda).
-   - `/kuliner` : **Halaman Kuliner Tradisional & Oleh-Oleh Khas** (Iwak Basumap Danau Saguntur, kue basah Kikicak & Kalalapon, aneka kue kering, Kedai BMT, suvenir, dan info homestay warga).
+   - `/transportasi` : **Halaman Transportasi Resmi** (2 jalur akses desa, tarif Kapal Feri Penyeberangan Liang Ulu PP, 3 ukuran Perahu/Gubang susur danau, tabel 9 rute Paket Susuri Danau & Sungai dengan lightbox infografis asli, dan tips perjalanan).
+   - `/homestay` : **Halaman Direktori 13 Homestay Warga** (total 22 kamar, 2 toilet per rumah, 4 kartu tarif resmi, filter jumlah kamar 1/2 kamar, dan pencarian nama buah).
+   - `/homestay/:slug` : **Halaman Detail Homestay Dinamis** (ukuran rumah, lantai, jumlah kamar, 2 toilet, tarif umum, fasilitas umum, foto dokumentasi, dan rekomendasi homestay lainnya).
+   - `/kuliner` : **Halaman Kuliner Tradisional & Oleh-Oleh Khas** (Iwak Basumap Danau Saguntur, kue basah Kikicak & Kalalapon, aneka kue kering, Buah Nyiur, Madu Lebah Kelulut Saguntur, Kedai BMT, Kopi BMT, dan suvenir).
 
 3. **Komponen Konten Interaktif**:
    - **Galeri Carousel & Lightbox**: Carousel mandiri dengan tombol prev/next, dot indicators, navigasi keyboard panah kiri/kanan, gesture swipe di mobile, dan modal fullscreen lightbox.
@@ -220,6 +223,57 @@ Untuk menambahkan destinasi atau atraksi baru ke website, cukup tambahkan objek 
 ```
 
 _Setelah ditambahkan, destinasi baru akan langsung muncul di Beranda (CuratedCategories), dapat dicari di Search Modal, dan memiliki halaman detail dinamis otomatis di `/destinasi/nama-destinasi-baru`!_
+
+### 4. Cara Menambah Homestay Baru
+
+Buka `src/data/villageData.js` pada objek `homestays.list`, lalu tambahkan item baru:
+
+```javascript
+{
+  id: 14,
+  slug: "homestay-buah-cempedak", // URL otomatis: /homestay/homestay-buah-cempedak
+  name: "Homestay Buah Cempedak",
+  fruitName: "Buah Cempedak",
+  size: "8 x 16 m",
+  width: 8,
+  length: 16,
+  floors: 1,
+  floorsLabel: "Satu Lantai",
+  rooms: 2,
+  toilets: 2,
+  photos: ["/images/homestay/cempedak-1.webp"],
+  description: null // Isi string deskripsi bila sudah tersedia
+}
+```
+
+Jangan lupa sesuaikan juga angka ringkasan `totalHomestays` dan `totalRooms` pada `homestays.summary`.
+
+### 5. Cara Mengubah Tarif Transportasi & Homestay
+
+Seluruh tarif resmi dikelola terpusat di `src/data/villageData.js`:
+
+- **Tarif Kapal Feri Liang Ulu**: Edit `transportation.ferry.tariffs` (Roda 4 & Roda 2 PP).
+- **Tarif Perahu / Gubang Susur Danau**: Edit `transportation.boats.sizes` (Ukuran 6m, 7m, dan 8m).
+- **Tarif Paket Susuri Danau & Sungai (Long Boat)**: Edit `transportation.charterTrips.routes` (9 rute perjalanan).
+- **Tarif Menginap & Konsumsi Homestay**: Edit `homestays.pricing` (Kamar per malam, Ruang tamu/lesehan, Makan-minum, dan Sarapan pagi).
+
+### 6. Cara Menaruh & Mengoptimasi Foto dari Folder `Data Sangkuliman` ke `public/images/`
+
+1. Taruh foto asli di subfolder yang sesuai pada `Data Sangkuliman/` (`DWS HOMESTAY`, `DWS KULINER`, atau `DWS TRANSPORTASI`) atau langsung di `public/images/{kategori}/`.
+2. Jalankan skrip optimasi & *image enhancement* otomatis:
+   ```bash
+   python scripts/optimize_all_images.py
+   ```
+3. Skrip tersebut otomatis memperbaiki rotasi EXIF, mempertajam detail gambar (*unsharp mask* & kontras), dan mengonversinya menjadi format `.webp` berukuran ringan di `public/images/`.
+4. Rincian pemetaan nama file sumber ke file `.webp` tercatat lengkap di `src/data/photoMap.md`.
+
+### 7. Cara Mengubah Isi Form Pertanyaan WhatsApp (`InquiryFormModal.jsx`)
+
+Buka `src/components/InquiryFormModal.jsx`:
+
+- **Mengubah pilihan chip Tujuan / Minat Berkunjung**: Edit array `INTEREST_OPTIONS` di bagian atas file.
+- **Mengubah pilihan chip Kebutuhan Layanan**: Edit array `SERVICE_OPTIONS` di bagian atas file.
+- **Mengubah format teks pesan WhatsApp**: Edit bagian fungsi `handleSendWhatsApp` di dalam `InquiryFormModal.jsx`.
 
 ---
 

@@ -1,20 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { MessageCircle } from 'lucide-react';
-import { getWhatsAppUrl } from '../data/villageData';
+import InquiryFormModal from './InquiryFormModal';
 
 /**
  * Komponen Tombol WhatsApp Resmi Terpusat
- * Mengarahkan pengunjung langsung ke WhatsApp Pokdarwis BMT dengan pesan kontekstual.
+ * Membuka form singkat "Tanyakan / Rencanakan Kunjungan" (InquiryFormModal)
+ * sebelum mengarahkan pengunjung ke WhatsApp Pokdarwis BMT dengan pesan terformat.
  */
 export default function WhatsAppButton({
   destinationName = "",
+  context = "",
   label = "Informasi Lebih Lanjut",
   sublabel = "",
   variant = "primary", // 'primary' | 'secondary' | 'outline' | 'gold' | 'compact'
   className = "",
   showIcon = true,
 }) {
-  const url = getWhatsAppUrl(destinationName);
+  const [isOpen, setIsOpen] = useState(false);
+  const topicContext = context || destinationName || "";
 
   const getVariantStyles = () => {
     switch (variant) {
@@ -33,24 +36,31 @@ export default function WhatsAppButton({
   };
 
   return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Hubungi WhatsApp untuk informasi ${destinationName || 'Desa Wisata Sangkuliman'}`}
-      className={`inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full transition-all duration-300 hover:-translate-y-0.5 group ${getVariantStyles()} ${className}`}
-    >
-      {showIcon && (
-        <MessageCircle className="w-4 h-4 text-emerald-400 shrink-0 transition-transform group-hover:scale-110" />
-      )}
-      <div className="text-left leading-tight">
-        <span className="block text-sm sm:text-base">{label}</span>
-        {sublabel && (
-          <span className="block text-[10px] opacity-80 font-normal tracking-wide mt-0.5">
-            {sublabel}
-          </span>
+    <>
+      <button
+        type="button"
+        onClick={() => setIsOpen(true)}
+        aria-label={`Tanyakan informasi ${topicContext || 'Desa Wisata Sangkuliman'} via WhatsApp`}
+        className={`inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full transition-all duration-300 hover:-translate-y-0.5 group cursor-pointer ${getVariantStyles()} ${className}`}
+      >
+        {showIcon && (
+          <MessageCircle className="w-4 h-4 text-emerald-400 shrink-0 transition-transform group-hover:scale-110" />
         )}
-      </div>
-    </a>
+        <div className="text-left leading-tight">
+          <span className="block text-sm sm:text-base">{label}</span>
+          {sublabel && (
+            <span className="block text-[10px] opacity-80 font-normal tracking-wide mt-0.5">
+              {sublabel}
+            </span>
+          )}
+        </div>
+      </button>
+
+      <InquiryFormModal
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        context={topicContext}
+      />
+    </>
   );
 }

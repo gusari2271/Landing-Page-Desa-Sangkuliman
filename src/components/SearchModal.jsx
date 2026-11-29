@@ -1,16 +1,25 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, X, ArrowUpRight, Compass, Utensils } from 'lucide-react';
-import { destinations, culinaryData } from '../data/villageData';
+import { Search, X, ArrowUpRight } from 'lucide-react';
+import { destinations, culinaryData, homestays, transportation } from '../data/villageData';
 import ImageWithFallback from './ContentBlocks/ImageWithFallback';
+
+const categoryFilters = [
+  { id: 'all', label: 'Semua' },
+  { id: 'Destinasi Wisata', label: 'Destinasi' },
+  { id: 'Homestay', label: 'Homestay' },
+  { id: 'Transportasi', label: 'Transportasi' },
+  { id: 'Kuliner', label: 'Kuliner' },
+];
 
 export default function SearchModal({ isOpen, onClose }) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('all');
   const navigate = useNavigate();
 
   if (!isOpen) return null;
 
-  // Indeks pencarian gabungan dari destinasi dan kuliner
+  // Indeks pencarian gabungan dari destinasi, homestay, transportasi, dan kuliner
   const searchableDestinations = destinations.map((d) => ({
     title: d.name,
     category: d.category,
@@ -18,7 +27,48 @@ export default function SearchModal({ isOpen, onClose }) {
     image: d.cover,
     link: `/destinasi/${d.slug}`,
     type: 'Destinasi Wisata',
+    filterGroup: 'Destinasi Wisata',
   }));
+
+  const searchableHomestays = homestays.list.map((h) => ({
+    title: h.name,
+    category: `${h.rooms} Kamar • Ukuran ${h.size}`,
+    description: `Homestay rumah warga (${h.floorsLabel}, ${h.rooms} kamar, ${h.toilets} toilet).`,
+    image: h.photos && h.photos[0],
+    link: `/homestay/${h.slug}`,
+    type: 'Homestay',
+    filterGroup: 'Homestay',
+  }));
+
+  const searchableTransport = [
+    {
+      title: transportation.ferry.title,
+      category: 'Penyeberangan Liang Ulu – Sangkuliman',
+      description: 'Kapal feri penyeberangan kendaraan roda dua (Rp 10.000 PP) dan roda empat (Rp 60.000 PP).',
+      image: '/images/transportasi/feri-penyeberangan.webp',
+      link: '/transportasi',
+      type: 'Transportasi',
+      filterGroup: 'Transportasi',
+    },
+    {
+      title: transportation.boats.title,
+      category: 'Perahu / Gubang (6m, 7m, 8m)',
+      description: 'Perahu/gubang lebar 80 cm untuk susur danau dari Liang Ulu atau Desa Sangkuliman.',
+      image: '/images/transportasi/perahu-gubang.webp',
+      link: '/transportasi',
+      type: 'Transportasi',
+      filterGroup: 'Transportasi',
+    },
+    {
+      title: transportation.charterTrips.title,
+      category: 'Long Boat 9 Rute Antardesa',
+      description: 'Paket perjalanan long boat susur danau dan sungai lengkap dengan infografis resmi.',
+      image: '/images/transportasi/long-boat.webp',
+      link: '/transportasi',
+      type: 'Transportasi',
+      filterGroup: 'Transportasi',
+    },
+  ];
 
   const searchableCulinary = [
     {
@@ -28,6 +78,7 @@ export default function SearchModal({ isOpen, onClose }) {
       image: culinaryData.iconic.photo,
       link: '/kuliner',
       type: 'Kuliner Khas',
+      filterGroup: 'Kuliner',
     },
     ...culinaryData.kueBasah.map((k) => ({
       title: k.name,
@@ -36,6 +87,7 @@ export default function SearchModal({ isOpen, onClose }) {
       image: k.photo,
       link: '/kuliner',
       type: 'Kue Basah',
+      filterGroup: 'Kuliner',
     })),
     ...culinaryData.kueKering.map((k) => ({
       title: k.name,
@@ -44,18 +96,44 @@ export default function SearchModal({ isOpen, onClose }) {
       image: k.photo,
       link: '/kuliner',
       type: 'Kue Kering',
+      filterGroup: 'Kuliner',
+    })),
+    ...culinaryData.pendingItems.map((p) => ({
+      title: p.name,
+      category: p.category,
+      description: p.description,
+      image: p.photo,
+      link: '/kuliner',
+      type: 'Hasil Bumi & Olahan',
+      filterGroup: 'Kuliner',
     })),
   ];
 
-  const allSearchable = [...searchableDestinations, ...searchableCulinary];
+  const allSearchable = [
+    ...searchableDestinations,
+    ...searchableHomestays,
+    ...searchableTransport,
+    ...searchableCulinary,
+  ];
 
-  const filtered = searchQuery.trim() === ''
-    ? allSearchable.slice(0, 6)
-    : allSearchable.filter((item) =>
-        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (item.description && item.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (item.category && item.category.toLowerCase().includes(searchQuery.toLowerCase()))
-      );
+  const filtered = allSearchable.filter((item) => {
+    const matchesGroup =
+      activeCategory === 'all' || item.filterGroup === activeCategory;
+    if (!matchesGroup) return false;
+    if (searchQuery.trim() === '') return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      item.title.toLowerCase().includes(q) ||
+      (item.description && item.description.toLowerCase().includes(q)) ||
+      (item.category && item.category.toLowerCase().includes(q)) ||
+      (item.type && item.type.toLowerCase().includes(q))
+    );
+  });
+
+  const displayedItems =
+    searchQuery.trim() === '' && activeCategory === 'all'
+      ? filtered.slice(0, 8)
+      : filtered;
 
   const handleSelectItem = (item) => {
     navigate(item.link);
@@ -63,49 +141,80 @@ export default function SearchModal({ isOpen, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[80vh]">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center pt-14 sm:pt-20 p-4 bg-black/70 backdrop-blur-sm animate-fadeIn"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[82vh]">
         
         {/* Search Input Header */}
-        <div className="p-4 sm:p-5 border-b border-stone-200 flex items-center gap-3">
-          <Search className="w-5 h-5 text-stone-400 shrink-0" />
-          <input
-            type="text"
-            autoFocus
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari Pesut Mahakam, Tari Jepen, Tanjung Hallat, Iwak Basumap..."
-            className="flex-1 text-sm sm:text-base bg-transparent border-0 focus:outline-none text-forest-950 placeholder:text-stone-400"
-          />
-          {searchQuery && (
+        <div className="p-4 sm:p-5 border-b border-stone-200 space-y-3">
+          <div className="flex items-center gap-3">
+            <Search className="w-5 h-5 text-stone-400 shrink-0" />
+            <input
+              type="text"
+              autoFocus
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari Pesut, Homestay Buah, Feri Liang Ulu, Perahu, Iwak Basumap..."
+              className="flex-1 text-sm sm:text-base bg-transparent border-0 focus:outline-none text-forest-950 placeholder:text-stone-400"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="p-1 rounded-full text-stone-400 hover:text-stone-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
             <button
-              onClick={() => setSearchQuery('')}
-              className="p-1 rounded-full text-stone-400 hover:text-stone-600"
+              type="button"
+              onClick={onClose}
+              className="px-3 py-1.5 rounded-full bg-cream-100 hover:bg-stone-200 text-xs font-semibold text-stone-600"
             >
-              <X className="w-4 h-4" />
+              Tutup
             </button>
-          )}
-          <button
-            onClick={onClose}
-            className="px-3 py-1.5 rounded-full bg-cream-100 hover:bg-stone-200 text-xs font-semibold text-stone-600"
-          >
-            Tutup
-          </button>
+          </div>
+
+          {/* Filter Kategori Chips */}
+          <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pt-1">
+            {categoryFilters.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveCategory(cat.id)}
+                className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
+                  activeCategory === cat.id
+                    ? 'bg-forest-900 text-white'
+                    : 'bg-cream-100 text-stone-600 hover:bg-stone-200'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Results Body */}
         <div className="p-4 sm:p-6 overflow-y-auto space-y-3">
           <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400 block mb-2">
-            {searchQuery ? `Hasil Pencarian (${filtered.length})` : 'Pilihan Destinasi & Kuliner'}
+            {searchQuery || activeCategory !== 'all'
+              ? `Hasil Pencarian (${filtered.length})`
+              : 'Pilihan Destinasi, Homestay, Transportasi & Kuliner'}
           </span>
 
-          {filtered.length === 0 ? (
+          {displayedItems.length === 0 ? (
             <div className="py-12 text-center text-stone-500">
               <p className="text-sm">Tidak ditemukan hasil untuk "{searchQuery}"</p>
-              <p className="text-xs text-stone-400 mt-1">Coba kata kunci seperti "pesut", "tanjung", "hallat", "luah", "bekantan", atau "kue".</p>
+              <p className="text-xs text-stone-400 mt-1">
+                Coba kata kunci seperti "pesut", "homestay", "feri", "perahu", "madu", atau "iwak".
+              </p>
             </div>
           ) : (
-            filtered.map((item, index) => (
+            displayedItems.map((item, index) => (
               <div
                 key={index}
                 onClick={() => handleSelectItem(item)}

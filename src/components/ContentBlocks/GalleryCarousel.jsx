@@ -21,25 +21,26 @@ export default function GalleryCarousel({
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const touchStartX = useRef(null);
 
-  if (!images || images.length === 0) return null;
-
-  const total = images.length;
+  const total = images ? images.length : 0;
 
   const handlePrev = () => {
+    if (total === 0) return;
     setCurrentIndex((prev) => (prev === 0 ? total - 1 : prev - 1));
   };
 
   const handleNext = () => {
+    if (total === 0) return;
     setCurrentIndex((prev) => (prev === total - 1 ? 0 : prev + 1));
   };
 
   // Keyboard navigation & Escape key to close fullscreen
   useEffect(() => {
+    if (total === 0) return;
     const handleKeyDown = (e) => {
       if (e.key === 'ArrowLeft') {
-        handlePrev();
+        setCurrentIndex((prev) => (prev === 0 ? total - 1 : prev - 1));
       } else if (e.key === 'ArrowRight') {
-        handleNext();
+        setCurrentIndex((prev) => (prev === total - 1 ? 0 : prev + 1));
       } else if (e.key === 'Escape') {
         setLightboxOpen(false);
       }
@@ -59,6 +60,8 @@ export default function GalleryCarousel({
       };
     }
   }, [lightboxOpen]);
+
+  if (!images || images.length === 0) return null;
 
   // Touch Swipe Handlers for mobile
   const handleTouchStart = (e) => {

@@ -50,8 +50,8 @@ export default function ChatbotWidget() {
     setTimeout(() => {
       const lowerQuery = query.toLowerCase();
 
-      // Cek apakah pertanyaan tentang harga, biaya, homestay, atau paket booking
-      const isPriceOrBooking = ["harga", "biaya", "tarif", "paket", "tiket", "bayar", "homestay", "kamar", "menginap", "booking", "reservasi"].some(kw => lowerQuery.includes(kw));
+      // Cek apakah pertanyaan tentang tarif, biaya, homestay, transportasi, atau jadwal kunjungan
+      const isPriceOrInquiry = ["harga", "biaya", "tarif", "paket", "tiket", "bayar", "homestay", "kamar", "menginap", "feri", "perahu", "gubang", "long boat", "jadwal", "tersedia", "ketersediaan"].some(kw => lowerQuery.includes(kw));
 
       let matchedAnswer = chatbotKnowledge.find(item => 
         item.keywords.some(kw => lowerQuery.includes(kw))
@@ -59,7 +59,7 @@ export default function ChatbotWidget() {
 
       let reply = matchedAnswer 
         ? matchedAnswer.answer 
-        : `Terima kasih atas pertanyaannya! Untuk informasi lebih lengkap mengenai "${query}", Anda dapat menghubungi langsung pengurus Pokdarwis BMT via WhatsApp resmi kami di nomor ${siteConfig.whatsappDisplay}.`;
+        : `Terima kasih atas pertanyaannya! Untuk informasi lebih lengkap mengenai "${query}", Anda dapat menanyakan langsung kepada pengurus Pokdarwis BMT via WhatsApp resmi kami di nomor ${siteConfig.whatsappDisplay}.`;
 
       setMessages((prev) => [
         ...prev,
@@ -67,7 +67,7 @@ export default function ChatbotWidget() {
           sender: 'bot',
           text: reply,
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          showWaButton: isPriceOrBooking
+          showWaButton: isPriceOrInquiry
         }
       ]);
       setIsTyping(false);
@@ -75,11 +75,11 @@ export default function ChatbotWidget() {
   };
 
   const quickQuestions = [
+    'Berapa tarif Homestay & jumlah kamarnya?',
+    'Berapa tarif Feri, Perahu Gubang & Paket Susur?',
     'Bagaimana cara melihat Pesut Mahakam?',
-    'Cara akses ke desa lewat Liang Ulu?',
     'Kapan waktu terbaik berkunjung?',
     'Apa saja kuliner khas desa?',
-    'Bagaimana sejarah pemukiman 1990?',
   ];
 
   return (

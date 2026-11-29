@@ -1,7 +1,8 @@
 import React from 'react';
-import { ArrowRight, Play, MapPin, MessageCircle } from 'lucide-react';
-import { siteConfig, getWhatsAppUrl } from '../data/villageData';
+import { ArrowRight, Play, MapPin } from 'lucide-react';
+import { siteConfig } from '../data/villageData';
 import ImageWithFallback from './ContentBlocks/ImageWithFallback';
+import WhatsAppButton from './WhatsAppButton';
 
 export default function Hero({ onOpenVideo }) {
   return (
@@ -58,15 +59,11 @@ export default function Hero({ onOpenVideo }) {
                 <ArrowRight className="w-4 h-4 text-gold-400 transition-transform group-hover:translate-x-1" />
               </a>
 
-              <a
-                href={getWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-gold-500 hover:bg-gold-600 text-forest-950 font-bold text-sm sm:text-base transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-105"
-              >
-                <MessageCircle className="w-4 h-4 text-emerald-800" />
-                <span>Informasi Lebih Lanjut</span>
-              </a>
+              <WhatsAppButton
+                destinationName="Kunjungan ke Desa Wisata Sangkuliman"
+                label="Informasi Lebih Lanjut"
+                variant="gold"
+              />
 
               <button
                 onClick={onOpenVideo}

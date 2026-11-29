@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, Waves, Utensils, BookOpen, Compass, ArrowRight } from 'lucide-react';
+import { Sparkles, Waves, Utensils, BookOpen, Compass, ArrowRight, Home, Ship } from 'lucide-react';
 import { discoverPills } from '../data/villageData';
 import ImageWithFallback from './ContentBlocks/ImageWithFallback';
 
@@ -10,6 +10,8 @@ const iconMap = {
   Utensils: Utensils,
   BookOpen: BookOpen,
   Compass: Compass,
+  Home: Home,
+  Ship: Ship,
 };
 
 export default function PillCategories() {
@@ -31,54 +33,54 @@ export default function PillCategories() {
 
           <div className="lg:col-span-5 space-y-3">
             <p className="text-stone-600 text-sm sm:text-base font-light leading-relaxed">
-              Temukan keajaiban alam dan kearifan masyarakat Kutai Kartanegara: tarian sakral penjaga kampung, satwa langka pesut & bekantan, hingga gurihnya Iwak Basumap.
+              Temukan keajaiban alam dan kearifan masyarakat Kutai Kartanegara: tarian sakral penjaga kampung, satwa langka pesut & bekantan, gurihnya Iwak Basumap, hingga 13 homestay warga dan transportasi susur danau.
             </p>
             <a
               href="#kategori"
               className="inline-flex items-center gap-2 text-sm font-semibold text-forest-900 hover:text-gold-600 transition-colors group"
             >
-              <span>Lihat Semua Pilihan Spot</span>
+              <span>Lihat Semua Pilihan Spot & Layanan</span>
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </a>
           </div>
         </div>
 
-        {/* 6 Category Rounded Pill Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
+        {/* Category Rounded Pill Cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5 sm:gap-4">
           {discoverPills.map((pill) => {
             const IconComponent = iconMap[pill.icon] || Sparkles;
-            const targetUrl = pill.slug === 'kuliner' ? '/kuliner' : `/destinasi/${pill.slug}`;
+            const directRoutes = ['kuliner', 'homestay', 'transportasi'];
+            const targetUrl = directRoutes.includes(pill.slug)
+              ? `/${pill.slug}`
+              : `/destinasi/${pill.slug}`;
 
-            // return (
-            //   <Link
-            //     key={pill.id}
-            //     to={targetUrl}
-            //     className="group relative h-64 sm:h-72 rounded-2xl sm:rounded-3xl overflow-hidden cursor-pointer shadow-soft hover:shadow-card-hover transition-all duration-500 hover:-translate-y-1.5"
-            //   >
-            //     {/* Image with graceful fallback */}
-            //     <ImageWithFallback
-            //       src={pill.image}
-            //       alt={pill.title}
-            //       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-            //     />
+            return (
+              <Link
+                key={pill.id}
+                to={targetUrl}
+                className="group relative h-56 sm:h-64 rounded-2xl sm:rounded-3xl overflow-hidden cursor-pointer shadow-soft hover:shadow-card-hover transition-all duration-500 hover:-translate-y-1.5"
+              >
+                <ImageWithFallback
+                  src={pill.image}
+                  alt={pill.title}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                />
 
-            //     {/* Dark Gradient Overlay */}
-            //     <div className="absolute inset-0 bg-gradient-to-t from-forest-950/95 via-forest-900/40 to-transparent transition-opacity duration-300 group-hover:opacity-90"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-forest-950/95 via-forest-900/45 to-transparent transition-opacity duration-300 group-hover:opacity-90"></div>
 
-            //     {/* Content at Bottom */}
-            //     <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex flex-col justify-end text-white z-10">
-            //       <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center mb-2.5 text-gold-300 group-hover:bg-gold-500 group-hover:text-forest-950 transition-colors">
-            //         <IconComponent className="w-4 h-4" />
-            //       </div>
-            //       <h3 className="font-serif text-base sm:text-lg font-bold leading-snug group-hover:text-gold-200 transition-colors">
-            //         {pill.title}
-            //       </h3>
-            //       <p className="text-[11px] sm:text-xs text-stone-300 font-light mt-0.5 line-clamp-2">
-            //         {pill.subtitle}
-            //       </p>
-            //     </div>
-            //   </Link>
-            // );
+                <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4 flex flex-col justify-end text-white z-10">
+                  <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center mb-2 text-gold-300 group-hover:bg-gold-500 group-hover:text-forest-950 transition-colors">
+                    <IconComponent className="w-4 h-4" />
+                  </div>
+                  <h3 className="font-serif text-sm sm:text-base font-bold leading-snug group-hover:text-gold-200 transition-colors">
+                    {pill.title}
+                  </h3>
+                  <p className="text-[10px] sm:text-[11px] text-stone-300 font-light mt-0.5 line-clamp-2">
+                    {pill.subtitle}
+                  </p>
+                </div>
+              </Link>
+            );
           })}
         </div>
 

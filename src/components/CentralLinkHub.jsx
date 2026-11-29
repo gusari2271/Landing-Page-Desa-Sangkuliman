@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { linkHubItems } from '../data/villageData';
 import { InstagramIcon, YoutubeIcon, FacebookIcon, TikTokIcon } from './Icons';
+import InquiryFormModal from './InquiryFormModal';
 
 const iconLookup = {
   MessageSquareText: MessageSquareText,
@@ -26,6 +27,7 @@ const iconLookup = {
 export default function CentralLinkHub({ onOpenBrochure }) {
   const [copied, setCopied] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
+  const [inquiryOpen, setInquiryOpen] = useState(false);
 
   const handleShareLink = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -78,6 +80,43 @@ export default function CentralLinkHub({ onOpenBrochure }) {
           {linkHubItems.map((item) => {
             const Icon = iconLookup[item.icon] || ExternalLink;
             const isHighlight = item.highlight;
+
+            if (item.actionType === 'inquiry' || item.id === 'wa-info') {
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setInquiryOpen(true)}
+                  className="w-full group text-left p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-forest-900 via-forest-900 to-forest-800 text-white border border-forest-700 shadow-md hover:shadow-card-hover transition-all duration-300 flex items-center justify-between hover:-translate-y-0.5 cursor-pointer"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-white/15 text-gold-300 flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-serif text-base sm:text-lg font-bold text-white group-hover:text-gold-200 transition-colors">
+                          {item.title}
+                        </h3>
+                        {item.badge && (
+                          <span className="hidden sm:inline-block px-2 py-0.5 text-[10px] uppercase font-bold tracking-wider rounded-md bg-gold-500 text-forest-950">
+                            {item.badge}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs sm:text-sm font-light mt-0.5 text-stone-300">
+                        {item.subtitle}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="shrink-0 ml-3">
+                    <div className="w-9 h-9 rounded-full bg-white/15 text-white group-hover:bg-gold-500 group-hover:text-forest-950 flex items-center justify-center transition-colors">
+                      <ExternalLink className="w-4 h-4" />
+                    </div>
+                  </div>
+                </button>
+              );
+            }
 
             if (item.actionType === 'download') {
               return (
@@ -218,6 +257,11 @@ export default function CentralLinkHub({ onOpenBrochure }) {
           </div>
         </div>
       )}
+      <InquiryFormModal
+        isOpen={inquiryOpen}
+        onClose={() => setInquiryOpen(false)}
+        context="Link Hub Resmi Desa Wisata Sangkuliman"
+      />
     </section>
   );
 }

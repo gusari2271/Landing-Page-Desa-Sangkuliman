@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Leaf, MessageSquare, MapPin, Mail, Phone, Heart } from 'lucide-react';
-import { siteConfig, getWhatsAppUrl } from '../data/villageData';
+import { siteConfig } from '../data/villageData';
 import { InstagramIcon, YoutubeIcon, FacebookIcon, TikTokIcon } from './Icons';
+import InquiryFormModal from './InquiryFormModal';
 
 export default function Footer() {
+  const [inquiryOpen, setInquiryOpen] = useState(false);
+
   return (
     <footer className="bg-forest-950 text-stone-300 pt-16 pb-12 border-t border-forest-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -79,15 +82,14 @@ export default function Footer() {
               >
                 <FacebookIcon className="w-4 h-4" />
               </a>
-              <a
-                href={getWhatsAppUrl()}
-                target="_blank"
-                rel="noreferrer"
+              <button
+                type="button"
+                onClick={() => setInquiryOpen(true)}
                 aria-label="WhatsApp"
-                className="w-9 h-9 rounded-full bg-forest-900 hover:bg-emerald-600 hover:text-white text-stone-300 flex items-center justify-center transition-all"
+                className="w-9 h-9 rounded-full bg-forest-900 hover:bg-emerald-600 hover:text-white text-stone-300 flex items-center justify-center transition-all cursor-pointer"
               >
                 <MessageSquare className="w-4 h-4" />
-              </a>
+              </button>
             </div>
           </div>
 
@@ -98,7 +100,8 @@ export default function Footer() {
               <li><a href="/#beranda" className="hover:text-gold-300 transition-colors">Beranda Utama</a></li>
               <li><a href="/#tentang" className="hover:text-gold-300 transition-colors">Sejarah Pemukiman 1990</a></li>
               <li><a href="/#kategori" className="hover:text-gold-300 transition-colors">Direktori Destinasi</a></li>
-              <li><a href="/#musim" className="hover:text-gold-300 transition-colors">Tiga Musim Danau</a></li>
+              <li><Link to="/homestay" className="hover:text-gold-300 transition-colors">Homestay Warga (13 Rumah)</Link></li>
+              <li><Link to="/transportasi" className="hover:text-gold-300 transition-colors">Transportasi & Paket Susur</Link></li>
               <li><Link to="/kuliner" className="hover:text-gold-300 transition-colors">Kuliner & Kedai BMT</Link></li>
               <li><a href="/#linkhub" className="hover:text-gold-300 transition-colors">Pusat Link Hub Resmi</a></li>
             </ul>
@@ -138,6 +141,11 @@ export default function Footer() {
         </div>
 
       </div>
+      <InquiryFormModal
+        isOpen={inquiryOpen}
+        onClose={() => setInquiryOpen(false)}
+        context="Kontak Pengelola Pokdarwis BMT"
+      />
     </footer>
   );
 }

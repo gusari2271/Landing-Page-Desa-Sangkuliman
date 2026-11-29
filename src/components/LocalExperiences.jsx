@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Compass, MessageCircle } from 'lucide-react';
-import { localExperiences, getWhatsAppUrl } from '../data/villageData';
+import { Compass } from 'lucide-react';
+import { localExperiences } from '../data/villageData';
 import ImageWithFallback from './ContentBlocks/ImageWithFallback';
+import WhatsAppButton from './WhatsAppButton';
 
 export default function LocalExperiences() {
   return (
@@ -29,15 +30,10 @@ export default function LocalExperiences() {
             </p>
 
             <div className="pt-2">
-              <a
-                href={getWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-forest-900 hover:bg-forest-800 text-white text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 shadow-md hover:shadow-lg hover:translate-x-1"
-              >
-                <MessageCircle className="w-4 h-4 text-emerald-400" />
-                <span>Konsultasi Pengalaman Desa</span>
-              </a>
+              <WhatsAppButton
+                destinationName="Pengalaman Lokal Desa Wisata Sangkuliman"
+                label="Konsultasi Pengalaman Desa"
+              />
             </div>
 
             {/* Featured Portrait Photo Card */}

@@ -8,7 +8,7 @@
  * CATATAN PENGELOLA:
  * - Seluruh data di file ini disesuaikan dengan profil dan arsip resmi desa.
  * - Jika ada data yang bertanda "// TODO: ISI DATA", silakan lengkapi nilainya saat data resmi sudah tersedia.
- * - Tidak ada harga/booking statis, semua konsultasi langsung diarahkan ke WhatsApp resmi pengelola.
+ * - Tarif resmi hanya ditampilkan pada halaman/seksi Transportasi dan Homestay (dengan catatan tarif dapat berubah); semua konsultasi langsung diarahkan ke WhatsApp resmi pengelola.
  */
 
 // ==========================================
@@ -43,13 +43,14 @@ export const siteConfig = {
   // TODO: ISI DATA dengan nomor WhatsApp resmi Pokdarwis BMT (contoh: 6281234567890)
   whatsapp: "62XXXXXXXXXXX",
   whatsappDisplay: "+62 XXX-XXXX-XXXX",
-  email: "pokdarwis.bmt.sangkuliman@gmail.com", // // TODO: ISI DATA bila ada email resmi
+  instagram: "@pokdarwisbmt",
+  email: "pokdarwis.bmt.sangkuliman@gmail.com", // TODO: ISI DATA bila ada email resmi
   socials: {
-    // TODO: ISI DATA bila akun sosial media resmi diperbarui
+    // Handle Instagram resmi @pokdarwisbmt sesuai infografis desa
     instagram: "https://www.instagram.com/pokdarwisbmt/",
     tiktok: "https://www.tiktok.com/@pokdarwisbmt?is_from_webapp=1&sender_device=pc",
     youtube: "https://youtu.be/lcbPPUjJZqs?si=Ib-SfSnmPS26azbX",
-    facebook: "",
+    facebook: "", // TODO: ISI DATA bila ada halaman Facebook resmi
   },
   manager: {
     pokdarwis: "Kelompok Sadar Wisata Bertata Menata Tertata (Pokdarwis BMT)",
@@ -227,6 +228,22 @@ export const discoverPills = [
     icon: "Utensils",
     slug: "kuliner",
     image: "/images/kuliner/cover.webp",
+  },
+  {
+    id: "homestay-warga",
+    title: "Homestay Warga",
+    subtitle: "13 Rumah Singgah & 22 Kamar",
+    icon: "Home",
+    slug: "homestay",
+    image: "/images/homestay/cover.webp",
+  },
+  {
+    id: "transportasi-desa",
+    title: "Transportasi & Rute",
+    subtitle: "Feri Liang Ulu, Gubang & Long Boat",
+    icon: "Ship",
+    slug: "transportasi",
+    image: "/images/transportasi/cover.webp",
   },
 ];
 
@@ -1052,20 +1069,35 @@ export const culinaryData = {
     name: "Iwak Basumap",
     title: "Iwak Basumap Danau Saguntur",
     category: "Ikon Kuliner Utama",
-    description: "Kuliner legendaris berbahan dasar ikan segar tangkapan nelayan Danau Saguntur yang dimasak dengan rempah khas tradisi pedalaman Kalimantan Timur, menyajikan kelembutan daging ikan yang beraroma harum dan gurih alami.",
+    // sumber: Data Sangkuliman/DWS KULINER/IWAK BASUMAP SAGUNTUR.docx & referensi kuliner tradisional Kutai/Kalimantan Timur
+    // TODO: verifikasi dengan tim desa mengenai takaran bumbu rempah khusus
+    description: "Sajian ikan air tawar segar (seperti ikan kakap sungai, jelawat, ikan mas, atau patin dari Danau Saguntur) yang dimasak dengan teknik kukus/tim tertutup (basumap) bersama bumbu rempah tradisional. Teknik memasak tanpa digoreng ini membuat bumbu meresap lembut ke dalam daging ikan dengan cita rasa gurih dan aroma rempah yang harum.",
+    isGeneralDescription: true,
     photo: "/images/kuliner/iwak-basumap.webp",
+    gallery: [
+      "/images/kuliner/iwak-basumap.webp",
+      "/images/kuliner/iwak-basumap-2.webp",
+      "/images/kuliner/iwak-basumap-3.webp",
+      "/images/kuliner/iwak-basumap-4.webp"
+    ]
   },
   kueBasah: [
     {
       name: "Kue Kikicak",
-      category: "Kue Basah Tradisional",
-      description: "Kue basah tradisional bertekstur kenyal dan lembut dengan taburan kelapa parut gurih dan saus gula merah cair yang manis legit.",
+      category: "Kue Basah Pembuka Tamu",
+      // sumber: Data Sangkuliman/DWS KULINER/KUE KIKICAK 1990.docx & referensi kuliner tradisional Kalimantan
+      // TODO: verifikasi dengan tim desa
+      description: "Kue basah tradisional pembuka tamu berbahan dasar tepung beras pulut (ketan), santan, dan aroma daun pandan dengan sedikit air kapur sirih sehingga menghasilkan tekstur kenyal berlekuk di tengah. Disajikan dengan baluran ampas kelapa parut gurih serta kucuran air gula merah yang manis legit.",
+      isGeneralDescription: false,
       photo: "/images/kuliner/kikicak.webp"
     },
     {
       name: "Kue Kalalapon",
-      category: "Kue Basah Tradisional",
-      description: "Kue basah khas berbentuk bulat dengan sensasi ledakan manis gula aren di dalamnya saat digigit, dibalut parutan kelapa segar.",
+      category: "Kue Basah Pembuka Tamu",
+      // sumber: Data Sangkuliman/DWS KULINER/KUE KALALAPON 1990.docx & referensi kuliner tradisional Nusantara
+      // TODO: verifikasi dengan tim desa
+      description: "Kue tradisional berbentuk bola-bola kecil berwarna hijau pandan dari adonan tepung beras pulut (ketan) yang direbus hingga matang dan dibalut kelapa parut kukus. Di bagian tengahnya terdapat isian gula merah yang mencair manis saat digigit, disajikan sebagai kudapan pembuka tamu.",
+      isGeneralDescription: false,
       photo: "/images/kuliner/kalalapon.webp"
     }
   ],
@@ -1073,77 +1105,128 @@ export const culinaryData = {
     {
       name: "Kue Sampret Mak Jaleha",
       category: "Kue Kering Khas",
-      description: "Kue semprit renyah legendaris olahan tangan Mak Jaleha, bercita rasa manis gurih yang lumer di mulut.",
+      // sumber: Data Sangkuliman/DWS KULINER/KUE SAMPRET MAK JALEHA.docx & referensi umum kue semprit tradisional Indonesia
+      // TODO: verifikasi dengan tim desa mengenai komposisi resep Mak Jaleha
+      description: "Kue kering tradisional sejenis kue semprit yang dicetak berbentuk bunga atau ulir dari adonan tepung, mentega, gula, dan santan lalu dipanggang hingga matang. Memiliki tekstur renyah yang langsung lumer di mulut dengan perpaduan rasa manis dan gurih.",
+      isGeneralDescription: true,
       photo: "/images/kuliner/sampret.webp"
     },
     {
       name: "Kue Baulu",
       category: "Kue Tradisional",
-      description: "Bolu panggang tradisional khas pedalaman dengan tekstur empuk dan aroma harum panggangan klasik.",
-      photo: "/images/kuliner/baulu.webp"
+      // sumber: Referensi kuliner Melayu-Kalimantan (Wikipedia Bahasa Indonesia: Bahulu / Kue Bolu Tradisional)
+      // TODO: verifikasi dengan tim desa
+      description: "Kue bolu tradisional berukuran kecil yang dibuat dari kocokan telur, tepung terigu, dan gula pasir, kemudian dipanggang menggunakan cetakan khusus hingga berwarna kuning keemasan. Ciri khasnya terletak pada kulit luar yang agak kering namun bagian dalamnya empuk dengan rasa manis lembut, cocok disantap bersama teh atau kopi.",
+      isGeneralDescription: true,
+      photo: null // TODO: ISI DATA foto Kue Baulu jika sudah tersedia
     },
     {
       name: "Kue Ruti Balok",
       category: "Kue Tradisional",
-      description: "Kue roti berbentuk balok dengan kerenyahan luar dan kelembutan khas untuk teman minum kopi.",
-      photo: "/images/kuliner/ruti-balok.webp"
+      // sumber: Referensi umum kuliner kue/roti balok tradisional Nusantara
+      // TODO: verifikasi dengan tim desa
+      description: "Kudapan tradisional berbentuk persegi panjang menyerupai balok kecil yang terbuat dari adonan tepung terigu, gula, telur, dan margarin. Teksturnya padat namun lembut dengan cita rasa manis gurih yang mengenyangkan sebagai teman minum kopi atau teh hangat.",
+      isGeneralDescription: true,
+      photo: null // TODO: ISI DATA foto Kue Ruti Balok jika sudah tersedia
     },
     {
       name: "Kacang Sembunyi",
       category: "Camilan Renyah",
-      description: "Kacang renyah yang tersembunyi di dalam gulungan kulit tipis berbalut karamel manis gurih.",
-      photo: "/images/kuliner/kacang-sembunyi.webp"
+      // sumber: Referensi umum camilan tradisional Indonesia (kacang sembunyi karamel)
+      // TODO: verifikasi dengan tim desa
+      description: "Camilan kering yang dibuat dari butiran kacang tanah yang digulung dan disembunyikan di dalam lembaran kulit adonan tepung tipis, lalu digoreng bersama lapisan gula karamel. Menghadirkan sensasi tekstur sangat renyah dengan perpaduan rasa manis karamel di luar dan gurih kacang di dalam.",
+      isGeneralDescription: true,
+      photo: null // TODO: ISI DATA foto Kacang Sembunyi jika sudah tersedia
     },
     {
       name: "Kue Cincin",
       category: "Kue Tradisional",
-      description: "Kue goreng tradisional berbentuk lingkaran dengan empat lubang, bercita rasa manis legit gula aren.",
-      photo: "/images/kuliner/cincin.webp"
+      // sumber: Data Sangkuliman/DWS KULINER/Kue Cicin.docx
+      // TODO: verifikasi dengan tim desa
+      description: "Jajanan tradisional berbentuk bulat berlubang di bagian tengah menyerupai cincin yang diolah dari adonan tepung beras, rebusan gula merah, santan kelapa, dan sedikit garam. Digoreng hingga cokelat keemasan sehingga menghasilkan bagian luar yang renyah, bagian dalam kenyal, serta rasa manis legit dan gurih.",
+      isGeneralDescription: false,
+      photo: "/images/kuliner/cincin.webp",
+      gallery: ["/images/kuliner/cincin.webp", "/images/kuliner/cincin-2.webp"]
     },
     {
-      name: "Kerupuk Ikan",
+      name: "Kerupuk Ikan (Haruan & Pipih Belida)",
       category: "Olahan Hasil Nelayan",
-      description: "Kerupuk gurih dan renyah hasil olahan daging ikan air tawar tangkapan nelayan Danau Semayang dan Saguntur.",
-      photo: "/images/kuliner/kerupuk-ikan.webp"
+      // sumber: Data Sangkuliman/DWS KULINER/Kerupuk Iwak Haruan dan Iwak pipih balida.docx
+      // TODO: verifikasi dengan tim desa
+      description: "Kerupuk UMKM warga berbahan daging ikan gabus (iwak haruan) dan ikan pipih belida tangkapan alami dari Danau Saguntur yang dikukus, dihaluskan bersama bawang putih, merica putih, gula, garam, serta tepung tapioka, lalu diiris tipis dan dijemur kering. Rasanya sangat gurih dengan aroma ikan air tawar asli yang renyah saat digoreng.",
+      isGeneralDescription: false,
+      photo: "/images/kuliner/kerupuk-ikan.webp",
+      gallery: [
+        "/images/kuliner/kerupuk-haruan.webp",
+        "/images/kuliner/kerupuk-belida.webp",
+        "/images/kuliner/umkm-kerupuk-kue.webp"
+      ]
     }
   ],
-  // ITEM DENGAN DATA BELUM LENGKAP (TAMPILKAN PLACEHOLDER & BADGE "Deskripsi segera hadir")
+  // ITEM HASIL BUMI & HUTAN DESA (Telah dilengkapi dari dokumen resmi DWS KULINER)
   pendingItems: [
     {
       id: "buah-nyiur",
-      name: "Buah Nyiur",
-      category: "Hasil Bumi Desa",
-      description: null, // TODO: ISI DATA deskripsi Buah Nyiur jika sudah tersedia
-      photos: [] // TODO: ISI DATA foto Buah Nyiur
+      name: "Buah Nyiur (Kelapa & Es Jel Kelapa)",
+      category: "Hasil Bumi & Ikon Desa",
+      // sumber: Data Sangkuliman/DWS KULINER/BUAH NYIUR.docx
+      // TODO: verifikasi dengan tim desa
+      description: "Buah kelapa (nyiur) menjadi ikon Desa Sangkuliman sejak tahun 1987–1990 di mana setiap rumah warga menanam 6 pohon kelapa. Selain daging kelapa tua dimanfaatkan nelayan sebagai umpan alat tangkap tamba dan rawai pakal, buah nyiur muda disajikan segar maupun diolah menjadi es jel kelapa serta bahan pembuatan kue tradisional bagi tamu.",
+      isGeneralDescription: false,
+      photo: "/images/kuliner/buah-nyiur.webp",
+      photos: ["/images/kuliner/buah-nyiur.webp", "/images/kuliner/buah-nyiur-2.webp"]
     },
     {
       id: "madu-kelulut",
       name: "Madu Lebah Kelulut Saguntur",
       category: "Hasil Hutan Alami",
-      description: null, // TODO: ISI DATA deskripsi Madu Kelulut Saguntur jika sudah tersedia
-      photos: [] // TODO: ISI DATA foto Madu Kelulut
+      // sumber: Data Sangkuliman/DWS KULINER/FB_IMG_1740372183730.jpg, FB_IMG_1740372177009.jpg & referensi umum madu lebah kelulut (stingless bee) Kalimantan
+      // TODO: verifikasi dengan tim desa
+      description: "Madu alami yang dihasilkan oleh lebah tanpa sengat (lebah kelulut / Trigona) yang dibudidayakan di kawasan bersih dan asri Danau Saguntur, tersedia dalam kemasan botol 50 ml, 100 ml, 400 ml, hingga 1 liter. Madu kelulut dikenal bertekstur lebih cair dengan perpaduan rasa manis dan sedikit asam segar alami yang kaya antioksidan untuk menjaga daya tahan tubuh.",
+      isGeneralDescription: true,
+      photo: "/images/kuliner/madu-kelulut.webp",
+      photos: [
+        "/images/kuliner/madu-kelulut.webp",
+        "/images/kuliner/madu-kelulut-400ml.webp",
+        "/images/kuliner/madu-kelulut-100ml.webp",
+        "/images/kuliner/madu-kelulut-50ml.webp",
+        "/images/kuliner/madu-kelulut-panen.webp",
+        "/images/kuliner/madu-kelulut-poster.webp"
+      ]
     },
     {
       id: "kalalapon-1990",
       name: "Kue Kalalapon 1990",
-      category: "Kue Tradisional",
-      description: null, // TODO: ISI DATA deskripsi Kalalapon 1990 jika sudah tersedia
-      photos: [] // TODO: ISI DATA foto Kalalapon 1990
+      category: "Kue Tradisional Warisan 1990",
+      // sumber: Data Sangkuliman/DWS KULINER/KUE KALALAPON 1990.docx
+      // TODO: verifikasi dengan tim desa
+      description: "Sajian pembuka tamu warisan pemukiman 1990 berbahan dasar tepung beras pulut, santan kelapa, isian gula merah lumer, dan baluran ampas kelapa parut kukus beraroma daun pandan.",
+      isGeneralDescription: false,
+      photo: "/images/kuliner/kalalapon.webp",
+      photos: ["/images/kuliner/kalalapon.webp"]
     },
     {
       id: "kikicak-1990",
       name: "Kue Kikicak 1990",
-      category: "Kue Tradisional",
-      description: null, // TODO: ISI DATA deskripsi Kikicak 1990 jika sudah tersedia
-      photos: [] // TODO: ISI DATA foto Kikicak 1990
+      category: "Kue Tradisional Warisan 1990",
+      // sumber: Data Sangkuliman/DWS KULINER/KUE KIKICAK 1990.docx
+      // TODO: verifikasi dengan tim desa
+      description: "Kue basah pembuka tamu khas warga sejak era pemukiman 1990 yang dibuat dari adonan tepung beras pulut beraroma pandan dan air kapur sirih agar tetap kenyal dan lembut saat dingin, disajikan bersama kelapa parut dan saus gula merah.",
+      isGeneralDescription: false,
+      photo: "/images/kuliner/kikicak.webp",
+      photos: ["/images/kuliner/kikicak.webp"]
     }
   ],
   drinks: [
     {
       name: "Kopi BMT",
       category: "Minuman Khas",
-      description: "Racikan kopi nikmat khas sajian Kedai BMT, sempurna dinikmati di tepian desa sembari memandang perairan sungai.",
-      photo: "/images/kuliner/kopi-bmt.webp"
+      // sumber: Data Sangkuliman/DWS KULINER/IMG_20250213_215750.jpg (Menu BMT Coffee) & referensi umum minuman kopi susu/gula aren
+      // TODO: verifikasi dengan tim desa
+      description: "Sajian minuman kopi dan non-kopi racikan Kedai BMT (BMT Coffee) yang meliputi varian kopi hitam klasik, espresso, cappuccino, hingga kopi susu kekinian seperti aren latte, caramel macchiato, dan matcha. Disajikan hangat maupun dingin dengan cita rasa kopi yang harum dan menyegarkan untuk menemani waktu bersantai di desa.",
+      isGeneralDescription: true,
+      photo: "/images/kuliner/kopi-bmt.webp",
+      gallery: ["/images/kuliner/kopi-bmt.webp", "/images/kuliner/kopi-bmt-menu.webp"]
     }
   ],
   souvenirs: [
@@ -1175,11 +1258,445 @@ export const culinaryData = {
   },
   homestayInfo: {
     title: "Menginap di Homestay Warga & Kedai BMT",
-    description: "Nikmati keramahan warga kampung nelayan dengan bermalam di homestay rumah panggung warga atau akomodasi yang disediakan Kedai BMT. Menginap di desa memberi Anda kesempatan langka menyaksikan Pesut Mahakam menyemburkan air tepat dari teras rumah di waktu fajar atau temaram senja.",
-    note: "Untuk pemesanan dan informasi ketersediaan kamar homestay, silakan hubungi Pokdarwis BMT via WhatsApp.",
-    // TODO: ISI DATA daftar nama pemilik homestay, fasilitas rinci, dan dokumentasi foto kamar
+    description: "Nikmati keramahan warga kampung nelayan dengan bermalam di 13 homestay rumah warga (total 22 kamar siap pakai, masing-masing rumah dilengkapi 2 toilet). Menginap di desa memberi Anda kesempatan langka menyaksikan Pesut Mahakam menyemburkan air tepat dari teras rumah di waktu fajar atau temaram senja.",
+    note: "Untuk informasi ketersediaan kamar homestay, silakan tanyakan langsung kepada Pokdarwis BMT via WhatsApp.",
     contactWaText: "Halo Pengelola Desa Wisata Sangkuliman, saya ingin menanyakan informasi homestay warga yang tersedia."
   }
+};
+
+// ==========================================
+// 7B. DATA TRANSPORTASI RESMI (UPDATE TAHAP 2)
+// ==========================================
+/**
+ * PANDUAN EDIT TRANSPORTASI (UNTUK PENGELOLA NON-PROGRAMMER):
+ * - Ubah angka tarif pada `boats`, `ferry`, atau `charterTrips` di bawah ini jika ada penyesuaian tarif resmi.
+ * - Tarif di halaman ini hanya boleh menggunakan data resmi dari pengelola desa.
+ */
+export const transportation = {
+  title: "Transportasi ke dan di Sangkuliman",
+  subtitle: "Panduan resmi jalur akses darat-feri penyeberangan Liang Ulu, perahu/gubang susur danau, serta paket perjalanan long boat.",
+  cover: "/images/transportasi/cover.webp",
+  notes: "Tarif dapat berubah. Konfirmasi tarif terbaru melalui WhatsApp.",
+  // Penjelasan 2 jalur akses utama menuju desa
+  accessRoutes: [
+    {
+      id: "jalur-feri-darat",
+      title: "Jalur Penyeberangan Feri Liang Ulu & Darat",
+      badge: "Akses Kendaraan Roda 2 & Roda 4",
+      description: "Pengunjung datang melalui titik penyeberangan Desa Liang Ulu menggunakan kapal feri menuju Desa Wisata Sangkuliman, dilanjutkan melintasi badan jalan jembatan ulin semenisasi desa yang nyaman dilalui sepeda motor, sepeda santai, maupun mobil.",
+      image: "/images/transportasi/feri-penyeberangan.webp",
+      imageAlt: "Kapal feri penyeberangan dari Desa Liang Ulu ke Desa Wisata Sangkuliman mengangkut kendaraan warga dan pengunjung"
+    },
+    {
+      id: "jalur-air",
+      title: "Jalur Transportasi Air (Long Boat & Perahu/Gubang)",
+      badge: "Susur Sungai & Danau",
+      description: "Menyusuri keindahan aliran Sungai Mahakam, anak sungai, luah, serta Danau Semayang dan Danau Saguntur menggunakan kapal long boat wisata beratap maupun perahu/gubang tradisional milik warga kampung nelayan.",
+      image: "/images/transportasi/long-boat.webp",
+      imageAlt: "Kapal long boat wisata beratap menyusuri perairan Sungai Mahakam dan danau di Desa Wisata Sangkuliman"
+    }
+  ],
+  // 1. Kapal Feri Penyeberangan Liang Ulu - Sangkuliman
+  ferry: {
+    title: "Kapal Feri Penyeberangan Liang Ulu",
+    route: "Desa Liang Ulu – Desa Wisata Sangkuliman (Pulang-Pergi / PP)",
+    description: "Layanan kapal feri penyeberangan bagi pengunjung yang membawa kendaraan pribadi dari Desa Liang Ulu menuju Desa Wisata Sangkuliman.",
+    images: [
+      "/images/transportasi/feri-penyeberangan.webp",
+      "/images/transportasi/kapal-feri.webp"
+    ],
+    tariffs: [
+      {
+        vehicle: "Kendaraan Roda Empat (Mobil)",
+        tripType: "Pulang-Pergi (PP)",
+        price: "Rp 60.000",
+        unit: "per mobil"
+      },
+      {
+        vehicle: "Kendaraan Roda Dua (Motor)",
+        tripType: "Pulang-Pergi (PP)",
+        price: "Rp 10.000",
+        unit: "per motor"
+      }
+    ]
+  },
+  // 2. Perahu / Gubang untuk Susur Danau
+  boats: {
+    title: "Transportasi Perahu / Gubang Susur Danau",
+    subtitle: "Perahu/gubang tradisional warga dengan lebar 80 cm untuk mengantar pengunjung menuju objek wisata di danau.",
+    width: "80 cm",
+    tariffFromLiangUlu: "Rp 35.000 / orang",
+    tariffFromSangkuliman: "Rp 25.000 / orang",
+    images: [
+      "/images/transportasi/perahu-gubang.webp",
+      "/images/transportasi/perahu-wisata.webp"
+    ],
+    sizes: [
+      {
+        id: "gubang-6m",
+        name: "Perahu / Gubang Ukuran 6 Meter",
+        length: "6 meter",
+        width: "80 cm",
+        capacity: "4 orang",
+        tariffLiangUlu: "Rp 35.000 per orang",
+        tariffSangkuliman: "Rp 25.000 per orang",
+        routeNote: "Dari Desa Liang Ulu ke objek wisata di danau Rp 35.000/orang; dari Desa Wisata Sangkuliman ke danau Rp 25.000/orang."
+      },
+      {
+        id: "gubang-7m",
+        name: "Perahu / Gubang Ukuran 7 Meter",
+        length: "7 meter",
+        width: "80 cm",
+        capacity: "6 orang",
+        tariffLiangUlu: "Rp 35.000 per orang",
+        tariffSangkuliman: "Rp 25.000 per orang",
+        routeNote: "Dari Desa Liang Ulu ke objek wisata di danau Rp 35.000/orang; dari Desa Wisata Sangkuliman ke danau Rp 25.000/orang."
+      },
+      {
+        id: "gubang-8m",
+        name: "Perahu / Gubang Ukuran 8 Meter",
+        length: "8 meter",
+        width: "80 cm",
+        capacity: "8 orang",
+        tariffLiangUlu: "Rp 35.000 per orang",
+        tariffSangkuliman: "Rp 25.000 per orang",
+        routeNote: "Dari Desa Liang Ulu ke objek wisata di danau Rp 35.000/orang; dari Desa Wisata Sangkuliman ke danau Rp 25.000/orang."
+      }
+    ]
+  },
+  // 3. Paket "Susuri Danau dan Sungai" (Long Boat, dari infografis halaman 1 Transportasi.pdf)
+  // TODO: KONFIRMASI apakah tarif per kapal dan beda untuk muatan 16/12 orang.
+  charterTrips: {
+    title: "Paket Susuri Danau dan Sungai",
+    priceLabel: "Tarif paket susur (lihat infografis)",
+    boatCapacities: ["Muatan 16 orang", "Muatan 12 orang"],
+    capacityNote: "Infografis resmi menampilkan dua jenis kapal long boat: Muatan 16 orang dan Muatan 12 orang. Silakan konfirmasi rincian kapasitas dan tarif paket melalui WhatsApp pengelola.",
+    infographicImage: "/images/transportasi/infografis-susur.webp",
+    infographicAlt: "Infografis resmi Tarif Susuri Danau dan Sungai Desa Ekowisata Sangkuliman Pokdarwis BMT",
+    images: [
+      "/images/transportasi/long-boat.webp",
+      "/images/transportasi/long-boat-penumpang.webp"
+    ],
+    routes: [
+      { no: 1, from: "Desa Kota Bangun Ulu", to: "Desa Sangkuliman", route: "Desa Kota Bangun Ulu – Desa Sangkuliman", price: "Rp 700.000" },
+      { no: 2, from: "Desa Liang Ulu", to: "Desa Sangkuliman", route: "Desa Liang Ulu – Desa Sangkuliman", price: "Rp 600.000" },
+      { no: 3, from: "Desa Sangkuliman", to: "Desa Semayang", route: "Desa Sangkuliman – Desa Semayang", price: "Rp 1.200.000" },
+      { no: 4, from: "Desa Sangkuliman", to: "Desa Melintang", route: "Desa Sangkuliman – Desa Melintang", price: "Rp 1.200.000" },
+      { no: 5, from: "Desa Sangkuliman", to: "Desa Muara Enggelam", route: "Desa Sangkuliman – Desa Muara Enggelam", price: "Rp 1.900.000" },
+      { no: 6, from: "Desa Sangkuliman", to: "Desa Muara Muntai", route: "Desa Sangkuliman – Desa Muara Muntai", price: "Rp 1.800.000" },
+      { no: 7, from: "Desa Sangkuliman", to: "Muara Wis", route: "Desa Sangkuliman – Muara Wis", price: "Rp 1.500.000" },
+      { no: 8, from: "Desa Sangkuliman", to: "Desa Jantur", route: "Desa Sangkuliman – Desa Jantur", price: "Rp 2.500.000" },
+      { no: 9, from: "Desa Sangkuliman", to: "Desa Tanjung Isuy", route: "Desa Sangkuliman – Desa Tanjung Isuy", price: "Rp 3.000.000" }
+    ]
+  },
+  // Galeri aktivitas transportasi air
+  gallery: [
+    "/images/transportasi/aktivitas-perahu-2.webp",
+    "/images/transportasi/aktivitas-perahu-1.webp",
+    "/images/transportasi/aktivitas-perahu-3.webp",
+    "/images/transportasi/aktivitas-perahu-4.webp",
+    "/images/transportasi/perahu-gubang.webp",
+    "/images/transportasi/perahu-wisata.webp",
+    "/images/transportasi/long-boat.webp",
+    "/images/transportasi/long-boat-penumpang.webp",
+    "/images/transportasi/feri-penyeberangan.webp",
+    "/images/transportasi/kapal-feri.webp"
+  ],
+  // Tips hanya dari data resmi
+  tips: [
+    {
+      title: "Waktu Terbaik Berkunjung",
+      text: "Waktu terbaik menyusuri danau dan sungai adalah saat air pasang besar (danau membentang luas menyerupai lautan tawar) serta saat musim kemarau (hamparan padang rumput hijau luas), terutama pagi hari (06.00–08.30 WITA) dan sore hari menjelang matahari terbenam (16.30–18.00 WITA)."
+    },
+    {
+      title: "Etika Suara Mesin di Dekat Habitat Pesut Mahakam",
+      text: "Saat perahu melintasi perairan kemunculan Pesut Mahakam, kurangi kecepatan atau matikan mesin perahu dan jangan berteriak. Suara bising mesin perahu dapat membuat pesut merasa terancam dan menjauh dari area mencari makan."
+    }
+  ]
+};
+
+// ==========================================
+// 7C. DATA HOMESTAY WARGA RESMI (UPDATE TAHAP 2)
+// ==========================================
+/**
+ * PANDUAN EDIT HOMESTAY (UNTUK PENGELOLA NON-PROGRAMMER):
+ * - Untuk menambah homestay baru, salin salah satu objek di dalam `homestays.list` dan sesuaikan `slug`, `name`, `size`, `rooms`, serta `photos`.
+ * - Untuk mengubah tarif menginap/makan, edit bagian `homestays.pricing`.
+ */
+export const homestays = {
+  summary: {
+    title: "Homestay Rumah Warga Desa Wisata Sangkuliman",
+    description: "Homestay adalah rumah warga yang siap menjadi tempat singgah pengunjung. Total 13 homestay dengan 22 kamar yang dapat digunakan. Setiap rumah memiliki 2 toilet.",
+    totalHomestays: 13,
+    totalRooms: 22,
+    toiletsPerHouse: 2,
+    generalFacilities: [
+      "Pendingin ruangan AC atau Kipas Angin",
+      "Kasur, Bantal, dan Selimut",
+      "2 Buah Toilet di setiap rumah",
+      "Area ruang tamu / lesehan luas (bantal, hambal, kipas angin)",
+      "Opsi layanan makan-minum & sarapan pagi warga"
+    ]
+  },
+  priceNote: "Tarif dapat berubah. Konfirmasi tarif terbaru melalui WhatsApp.",
+  pricing: [
+    {
+      id: "kamar",
+      title: "Kamar per Malam",
+      price: "Rp 100.000 – Rp 200.000",
+      unit: "per kamar / malam",
+      capacity: "Satu kamar untuk 2 orang atau satu keluarga",
+      facilities: "AC atau kipas angin, selimut, bantal, dan kasur"
+    },
+    {
+      id: "lesehan",
+      title: "Ruang Tamu / Lesehan di Luar Kamar",
+      price: "Rp 50.000",
+      unit: "per orang / malam",
+      capacity: "Area ruang tamu / lesehan di luar kamar",
+      facilities: "Bantal, hambal, dan kipas angin"
+    },
+    {
+      id: "makan-minum",
+      title: "Makan dan Minum",
+      price: "Rp 35.000",
+      unit: "per orang",
+      capacity: "Sajian makan dan minum warga",
+      facilities: "Hidangan masakan rumahan khas kampung nelayan"
+    },
+    {
+      id: "sarapan",
+      title: "Sarapan Pagi (Makan dan Minum)",
+      price: "Rp 20.000",
+      unit: "per orang",
+      capacity: "Paket sarapan pagi",
+      facilities: "Makan dan minum sarapan pagi"
+    }
+  ],
+  interiorPhotos: [
+    {
+      src: "/images/homestay/interior-ruang-tamu-1.webp",
+      caption: "Ruang tamu rumah warga yang nyaman untuk menerima pengunjung"
+    },
+    {
+      src: "/images/homestay/interior-ruang-tamu-2.webp",
+      caption: "Area tengah rumah dan akses kamar tidur homestay warga"
+    },
+    {
+      src: "/images/homestay/interior-ruang-makan.webp",
+      caption: "Area ruang makan keluarga di dalam homestay warga"
+    },
+    {
+      src: "/images/homestay/interior-dapur-toilet.webp",
+      caption: "Area dapur bersih dan 2 pintu fasilitas toilet di rumah homestay"
+    }
+  ],
+  list: [
+    {
+      id: 1,
+      slug: "homestay-buah-belimbing-tunjuk",
+      name: "Homestay Buah Belimbing Tunjuk (BMT)",
+      fruitName: "Buah Belimbing Tunjuk",
+      size: "5 x 12 m",
+      width: 5,
+      length: 12,
+      floors: 2,
+      floorsLabel: "Dua Lantai",
+      rooms: 1,
+      toilets: 2,
+      photos: ["/images/homestay/belimbing-tunjuk-1.webp"],
+      description: null // TODO: ISI DATA deskripsi khusus Homestay Buah Belimbing Tunjuk (BMT)
+    },
+    {
+      id: 2,
+      slug: "homestay-buah-cermai",
+      name: "Homestay Buah Cermai",
+      fruitName: "Buah Cermai",
+      size: "7 x 16 m",
+      width: 7,
+      length: 16,
+      floors: 1,
+      floorsLabel: "Satu Lantai",
+      rooms: 2,
+      toilets: 2,
+      photos: ["/images/homestay/cermai-1.webp"],
+      description: null // TODO: ISI DATA deskripsi khusus Homestay Buah Cermai
+    },
+    {
+      id: 3,
+      slug: "homestay-buah-mangga-golek",
+      name: "Homestay Buah Mangga Golek",
+      fruitName: "Buah Mangga Golek",
+      size: "6 x 16 m",
+      width: 6,
+      length: 16,
+      floors: 1,
+      floorsLabel: "Satu Lantai",
+      rooms: 2,
+      toilets: 2,
+      photos: ["/images/homestay/mangga-golek-1.webp"],
+      description: null // TODO: ISI DATA deskripsi khusus Homestay Buah Mangga Golek
+    },
+    {
+      id: 4,
+      slug: "homestay-buah-kelengkeng",
+      name: "Homestay Buah Kelengkeng",
+      fruitName: "Buah Kelengkeng",
+      size: "8 x 16 m",
+      width: 8,
+      length: 16,
+      floors: 1,
+      floorsLabel: "Satu Lantai",
+      rooms: 2,
+      toilets: 2,
+      photos: ["/images/homestay/kelengkeng-1.webp"],
+      description: null // TODO: ISI DATA deskripsi khusus Homestay Buah Kelengkeng
+    },
+    {
+      id: 5,
+      slug: "homestay-buah-belimbing",
+      name: "Homestay Buah Belimbing",
+      fruitName: "Buah Belimbing",
+      size: "10 x 12 m",
+      width: 10,
+      length: 12,
+      floors: 1,
+      floorsLabel: "Satu Lantai",
+      rooms: 2,
+      toilets: 2,
+      photos: ["/images/homestay/belimbing-1.webp"],
+      description: null // TODO: ISI DATA deskripsi khusus Homestay Buah Belimbing
+    },
+    {
+      id: 6,
+      slug: "homestay-buah-langsat",
+      name: "Homestay Buah Langsat",
+      fruitName: "Buah Langsat",
+      size: "10 x 16 m",
+      width: 10,
+      length: 16,
+      floors: 1,
+      floorsLabel: "Satu Lantai",
+      rooms: 2,
+      toilets: 2,
+      photos: ["/images/homestay/langsat-1.webp"],
+      description: null // TODO: ISI DATA deskripsi khusus Homestay Buah Langsat
+    },
+    {
+      id: 7,
+      slug: "homestay-buah-mangga",
+      name: "Homestay Buah Mangga",
+      fruitName: "Buah Mangga",
+      size: "7 x 16 m",
+      width: 7,
+      length: 16,
+      floors: 1,
+      floorsLabel: "Satu Lantai",
+      rooms: 2,
+      toilets: 2,
+      photos: [
+        "/images/homestay/mangga-1.webp",
+        "/images/homestay/mangga-2.webp"
+      ],
+      description: null // TODO: ISI DATA deskripsi khusus Homestay Buah Mangga
+    },
+    {
+      id: 8,
+      slug: "homestay-buah-kuini",
+      name: "Homestay Buah Kuini",
+      fruitName: "Buah Kuini",
+      size: "8 x 20 m",
+      width: 8,
+      length: 20,
+      floors: 1,
+      floorsLabel: "Satu Lantai",
+      rooms: 1,
+      toilets: 2,
+      photos: [
+        "/images/homestay/kuini-1.webp",
+        "/images/homestay/kuini-2.webp"
+      ],
+      description: null // TODO: ISI DATA deskripsi khusus Homestay Buah Kuini
+    },
+    {
+      id: 9,
+      slug: "homestay-buah-kelapa",
+      name: "Homestay Buah Kelapa",
+      fruitName: "Buah Kelapa",
+      size: "7 x 20 m",
+      width: 7,
+      length: 20,
+      floors: 1,
+      floorsLabel: "Satu Lantai",
+      rooms: 1,
+      toilets: 2,
+      photos: ["/images/homestay/kelapa-1.webp"],
+      description: null // TODO: ISI DATA deskripsi khusus Homestay Buah Kelapa
+    },
+    {
+      id: 10,
+      slug: "homestay-buah-koyakan",
+      name: "Homestay Buah Koyakan",
+      fruitName: "Buah Koyakan",
+      size: "8 x 16 m",
+      width: 8,
+      length: 16,
+      floors: 1,
+      floorsLabel: "Satu Lantai",
+      rooms: 2,
+      toilets: 2,
+      photos: ["/images/homestay/koyakan-1.webp"],
+      description: null // TODO: ISI DATA deskripsi khusus Homestay Buah Koyakan
+    },
+    {
+      id: 11,
+      slug: "homestay-buah-rambutan",
+      name: "Homestay Buah Rambutan",
+      fruitName: "Buah Rambutan",
+      size: "7 x 16 m",
+      width: 7,
+      length: 16,
+      floors: 1,
+      floorsLabel: "Satu Lantai",
+      rooms: 2,
+      toilets: 2,
+      photos: [
+        "/images/homestay/rambutan-1.webp",
+        "/images/homestay/rambutan-2.webp"
+      ],
+      description: null // TODO: ISI DATA deskripsi khusus Homestay Buah Rambutan
+    },
+    {
+      id: 12,
+      slug: "homestay-buah-naga",
+      name: "Homestay Buah Naga",
+      fruitName: "Buah Naga",
+      size: "7 x 16 m",
+      width: 7,
+      length: 16,
+      floors: 1,
+      floorsLabel: "Satu Lantai",
+      rooms: 2,
+      toilets: 2,
+      photos: ["/images/homestay/naga-1.webp"],
+      description: null // TODO: ISI DATA deskripsi khusus Homestay Buah Naga
+    },
+    {
+      id: 13,
+      slug: "homestay-buah-sauwo",
+      name: "Homestay Buah Sauwo",
+      fruitName: "Buah Sauwo",
+      size: "8 x 16 m",
+      width: 8,
+      length: 16,
+      floors: 1,
+      floorsLabel: "Satu Lantai",
+      rooms: 1,
+      toilets: 2,
+      photos: ["/images/homestay/sauwo-1.webp"],
+      description: null // TODO: ISI DATA deskripsi khusus Homestay Buah Sauwo
+    }
+  ]
 };
 
 // ==========================================
@@ -1242,12 +1759,13 @@ export const localExperiences = [
 export const linkHubItems = [
   {
     id: "wa-info",
-    title: "Informasi & Pertanyaan via WhatsApp",
-    subtitle: "Konsultasi jadwal kunjungan, panduan wisata, dan informasi langsung dengan Pokdarwis BMT",
+    title: "Tanyakan & Rencanakan Kunjungan via WhatsApp",
+    subtitle: "Konsultasi rencana kunjungan, homestay warga, transportasi perahu, dan informasi langsung dengan Pokdarwis BMT",
     icon: "MessageSquareText",
     badge: "Respon Cepat",
     highlight: true,
-    actionType: "link",
+    actionType: "inquiry",
+    context: "Rencana Kunjungan ke Desa Wisata Sangkuliman",
     url: getWhatsAppUrl(),
   },
   {
@@ -1338,8 +1856,20 @@ export const chatbotKnowledge = [
     answer: "Terdapat koloni sekitar 22 ekor Bekantan yang hidup alami di hutan sepanjang 1 km dekat pintu gerbang desa (ujung jalan RT 001). Wisatawan dapat mengamatinya langsung dengan berdiri tenang di badan jalan umum desa pada pagi atau sore hari saat mereka mencari makan buah parupuk (caping), duri, dan bangalon."
   },
   {
-    keywords: ["lokasi", "alamat", "dimana", "peta", "maps", "rute", "akses", "jalan", "feri", "menyeberang"],
-    answer: "Desa Wisata Sangkuliman terletak di Kecamatan Kota Bangun, Kabupaten Kutai Kartanegara, Kalimantan Timur. Akses dapat ditempuh melalui: (1) Transportasi air: perahu long boat atau ces ketinting; (2) Jalur darat/feri: penyeberangan Liang Ulu naik kapal feri, lalu melintasi jalan jembatan ulin semenisasi desa yang dapat dilalui sepeda motor, sepeda santai, dan mobil."
+    keywords: ["homestay", "menginap", "kamar", "penginapan", "tidur", "toilet", "lesehan", "sarapan"],
+    answer: "Tersedia 13 Homestay rumah warga dengan total 22 kamar siap pakai, dan masing-masing rumah memiliki 2 buah toilet. Tarif resmi: (1) Kamar: Rp 100.000–Rp 200.000/malam (1 kamar untuk 2 orang/keluarga, fasilitas AC/kipas angin, kasur, bantal, selimut); (2) Ruang tamu/lesehan: Rp 50.000/orang/malam (bantal, hambal, kipas angin); (3) Makan & minum: Rp 35.000/orang; (4) Sarapan pagi: Rp 20.000/orang. Catatan: Tarif dapat berubah. Untuk mengecek ketersediaan kamar, silakan konfirmasi melalui WhatsApp Pokdarwis BMT."
+  },
+  {
+    keywords: ["transportasi", "perahu", "gubang", "feri", "verry", "long boat", "long bout", "kapal", "tarif perahu", "susur"],
+    answer: "Data tarif transportasi resmi: (1) Kapal Feri Penyeberangan Liang Ulu – Sangkuliman (PP): Mobil Rp 60.000/mobil, Motor Rp 10.000/motor; (2) Perahu/Gubang susur danau (lebar 80 cm, tersedia panjang 6m muatan 4 orang, 7m muatan 6 orang, dan 8m muatan 8 orang): dari Liang Ulu ke danau Rp 35.000/orang, dari Sangkuliman ke danau Rp 25.000/orang; (3) Paket Susuri Danau & Sungai (Long Boat): Liang Ulu–Sangkuliman Rp 600.000, Kota Bangun Ulu–Sangkuliman Rp 700.000, Sangkuliman–Semayang/Melintang Rp 1.200.000, Muara Wis Rp 1.500.000, Muara Muntai Rp 1.800.000, Muara Enggelam Rp 1.900.000, Jantur Rp 2.500.000, Tanjung Isuy Rp 3.000.000. Catatan: Tarif dapat berubah, konfirmasi jadwal & tarif terbaru melalui WhatsApp."
+  },
+  {
+    keywords: ["harga", "biaya", "tarif", "bayar"],
+    answer: "Tarif resmi di Desa Wisata Sangkuliman meliputi: Homestay kamar Rp 100.000–200.000/malam, lesehan Rp 50.000/orang, makan-minum Rp 35.000/orang, sarapan Rp 20.000/orang; Feri PP mobil Rp 60.000 & motor Rp 10.000; Perahu/gubang ke danau Rp 25.000/orang (dari Sangkuliman) atau Rp 35.000/orang (dari Liang Ulu); serta Paket Susur Danau & Sungai mulai Rp 600.000 hingga Rp 3.000.000. Catatan: Tarif dapat berubah sewaktu-waktu, silakan konfirmasi langsung via WhatsApp Pokdarwis BMT."
+  },
+  {
+    keywords: ["lokasi", "alamat", "dimana", "peta", "maps", "rute", "akses", "jalan", "menyeberang"],
+    answer: "Desa Wisata Sangkuliman terletak di Kecamatan Kota Bangun, Kabupaten Kutai Kartanegara, Kalimantan Timur. Akses dapat ditempuh melalui: (1) Transportasi air: perahu long boat atau perahu/gubang; (2) Jalur darat/feri: penyeberangan Liang Ulu naik kapal feri (motor Rp 10.000 PP, mobil Rp 60.000 PP), lalu melintasi jalan jembatan ulin semenisasi desa."
   },
   {
     keywords: ["waktu", "kapan", "musim", "terbaik", "kunjung", "pasang", "kemarau"],
@@ -1350,12 +1880,12 @@ export const chatbotKnowledge = [
     answer: "Desa Sangkuliman berawal dari relokasi 220 KK warga Desa Pela ke dataran tinggi bebas banjir sejak 1986. Diresmikan pada 30 Mei 1990 oleh Menteri Sosial Prof. Haryati Soebadio dengan nama Pela Baru/Nusa Indah. Tata letak rumah seragam dirancang mahasiswa KKN Haryono. Pada 2012 pemekaran wilayah resmi bernama Sangkuliman. Sejak 1988, desa ini menjadi pelopor mandiri air bersih di Kecamatan Kota Bangun."
   },
   {
-    keywords: ["kuliner", "makan", "makanan", "iwak basumap", "kikicak", "kalalapon", "kue"],
-    answer: "Kuliner ikonik kami adalah Iwak Basumap Danau Saguntur (olahan ikan segar khas desa). Selain itu tersedia kue basah tradisional (Kikicak, Kalalapon) serta aneka kue kering seperti Kue Sampret Mak Jaleha, Baulu, Ruti Balok, Kacang Sembunyi, Cincin, dan Kerupuk Ikan di Kedai BMT ujung perkampungan."
+    keywords: ["kuliner", "makan", "makanan", "iwak basumap", "kikicak", "kalalapon", "kue", "madu", "kelulut", "nyiur", "kerupuk"],
+    answer: "Kuliner ikonik kami adalah Iwak Basumap Danau Saguntur. Tersedia pula kue basah pembuka tamu (Kikicak & Kalalapon), aneka kue kering & camilan (Kue Sampret Mak Jaleha, Kue Cincin, Baulu, Ruti Balok, Kacang Sembunyi, Kerupuk Ikan Haruan & Pipih Belida), hasil bumi Buah Nyiur (es jel kelapa), Madu Lebah Kelulut Saguntur, serta Kopi BMT di Kedai BMT."
   },
   {
     keywords: ["kedai bmt", "kedai", "kopi bmt", "suvenir", "baju bmt", "sahung"],
-    answer: "Kedai BMT berada di ujung perkampungan Desa Sangkuliman, menampung olahan kue warga serta menyediakan sajian Kopi BMT, suvenir Baju BMT, Sahung (topi nelayan), replika alat nelayan, dan informasi homestay."
+    answer: "Kedai BMT berada di ujung perkampungan Desa Sangkuliman, menampung olahan kue warga serta menyediakan sajian Kopi BMT, suvenir Baju BMT, Sahung (topi nelayan), replika alat nelayan, dan pusat informasi homestay."
   },
   {
     keywords: ["tanjung", "hallat", "rappeh", "palla", "sunset", "camping"],
@@ -1364,14 +1894,11 @@ export const chatbotKnowledge = [
   {
     keywords: ["cakki", "legenda", "saguntur", "mitos", "putri"],
     answer: "Menurut legenda rakyat, Danau Saguntur dahulu merupakan pemandian para putri jelita. Pemuda sakti bernama Cakki berhasil menebas ekor buaya penunggu dan menancapkannya di tengah danau, yang kemudian bertransformasi menjadi Pohon Penunggu Danau setinggi 40 meter. Dari peristiwa itu lahirlah nama Danau Saguntur (dari suara guntur)."
-  },
-  {
-    keywords: ["harga", "biaya", "paket", "tarif", "bayar", "homestay", "pesan", "booking", "reservasi", "kamar", "menginap", "kontak", "whatsapp", "wa"],
-    answer: "Desa Wisata Sangkuliman tidak menerapkan paket harga kaku di website. Untuk informasi akomodasi homestay warga, panduan susur danau, atau konsultasi kunjungan, silakan hubungi langsung pengurus Pokdarwis BMT via WhatsApp resmi kami."
   }
 ];
 
 // Fallback jika tidak ditemukan kecocokan di chatbot
 export const getChatbotFallback = (query = "") => {
-  return `Terima kasih atas pertanyaannya! Untuk informasi lebih lengkap mengenai "${query}", silakan hubungi langsung pengurus Pokdarwis BMT via WhatsApp di nomor ${siteConfig.whatsappDisplay}.`;
+  return `Terima kasih atas pertanyaannya! Untuk informasi lebih lengkap mengenai "${query}", silakan tanyakan langsung kepada pengurus Pokdarwis BMT via WhatsApp di nomor ${siteConfig.whatsappDisplay}.`;
 };
+

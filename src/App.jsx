@@ -17,6 +17,9 @@ import SearchModal from './components/SearchModal';
 import BrochureModal from './components/BrochureModal';
 import DestinationDetail from './components/DestinationDetail';
 import CulinaryPage from './components/CulinaryPage';
+import TransportationPage from './components/TransportationPage';
+import HomestayPage from './components/HomestayPage';
+import HomestayDetailPage from './components/HomestayDetailPage';
 import ScrollToTop from './components/ScrollToTop';
 
 function HomePage({ onOpenVideo, onOpenBrochure, onOpenSearch }) {
@@ -97,6 +100,36 @@ export default function App() {
           <Route
             path="/kuliner"
             element={<CulinaryPage />}
+          />
+
+          {/* Rute 4: Halaman Transportasi & Paket Susur Danau/Sungai */}
+          <Route
+            path="/transportasi"
+            element={
+              <TransportationPage
+                onOpenSearch={() => setIsSearchModalOpen(true)}
+              />
+            }
+          />
+
+          {/* Rute 5: Halaman Direktori 13 Homestay Warga */}
+          <Route
+            path="/homestay"
+            element={
+              <HomestayPage
+                onOpenSearch={() => setIsSearchModalOpen(true)}
+              />
+            }
+          />
+
+          {/* Rute 6: Halaman Detail Homestay Warga Dinamis */}
+          <Route
+            path="/homestay/:slug"
+            element={
+              <HomestayDetailPage
+                onOpenSearch={() => setIsSearchModalOpen(true)}
+              />
+            }
           />
         </Routes>
 

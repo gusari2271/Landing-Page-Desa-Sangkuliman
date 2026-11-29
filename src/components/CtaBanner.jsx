@@ -1,7 +1,7 @@
 import React from 'react';
-import { MessageCircle, Compass } from 'lucide-react';
-import { getWhatsAppUrl } from '../data/villageData';
+import { Compass } from 'lucide-react';
 import ImageWithFallback from './ContentBlocks/ImageWithFallback';
+import WhatsAppButton from './WhatsAppButton';
 
 export default function CtaBanner() {
   return (
@@ -33,15 +33,11 @@ export default function CtaBanner() {
             </p>
 
             <div className="pt-3 flex flex-wrap items-center gap-4">
-              <a
-                href={getWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gold-500 hover:bg-gold-600 text-forest-950 font-bold text-sm sm:text-base transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-105"
-              >
-                <MessageCircle className="w-5 h-5 text-emerald-800" />
-                <span>Informasi Lebih Lanjut</span>
-              </a>
+              <WhatsAppButton
+                destinationName="Rencana Kunjungan ke Desa Wisata Sangkuliman"
+                label="Informasi Lebih Lanjut"
+                variant="gold"
+              />
 
               <a
                 href="#linkhub"

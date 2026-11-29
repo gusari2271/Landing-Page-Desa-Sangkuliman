@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Search, Menu, X, Leaf, MessageCircle } from 'lucide-react';
-import { siteConfig, getWhatsAppUrl } from '../data/villageData';
+import InquiryFormModal from './InquiryFormModal';
 
 export default function Navbar({ onOpenSearch }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [inquiryOpen, setInquiryOpen] = useState(false);
   const location = useLocation();
   const isHomePage = location.pathname === '/';
 
@@ -25,8 +26,8 @@ export default function Navbar({ onOpenSearch }) {
     { name: 'Beranda', href: isHomePage ? '#beranda' : '/' },
     { name: 'Tentang & Sejarah', href: isHomePage ? '#tentang' : '/#tentang' },
     { name: 'Pilihan Spot', href: isHomePage ? '#kategori' : '/#kategori' },
-    { name: 'Pengalaman', href: isHomePage ? '#pengalaman' : '/#pengalaman' },
-    { name: 'Musim', href: isHomePage ? '#musim' : '/#musim' },
+    // { name: 'Homestay', isRoute: true, href: '/homestay' },
+    // { name: 'Transportasi', isRoute: true, href: '/transportasi' },
     { name: 'Kuliner', isRoute: true, href: '/kuliner' },
     { name: 'Link Hub', href: isHomePage ? '#linkhub' : '/#linkhub' },
   ];
@@ -72,15 +73,22 @@ export default function Navbar({ onOpenSearch }) {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center space-x-7">
+          <nav className="hidden lg:flex items-center space-x-6">
             {navLinks.map((link) => {
+              const isActiveRoute = link.isRoute && location.pathname.startsWith(link.href);
               if (link.isRoute) {
                 return (
                   <Link
                     key={link.name}
                     to={link.href}
                     className={`text-sm font-medium tracking-wide transition-all relative py-1 hover:text-gold-500 ${
-                      isScrolled ? 'text-stone-700 hover:text-forest-900' : 'text-stone-100 hover:text-white'
+                      isActiveRoute
+                        ? isScrolled
+                          ? 'text-forest-900 font-bold underline underline-offset-8 decoration-gold-500 decoration-2'
+                          : 'text-gold-300 font-bold underline underline-offset-8 decoration-gold-400 decoration-2'
+                        : isScrolled
+                        ? 'text-stone-700 hover:text-forest-900'
+                        : 'text-stone-100 hover:text-white'
                     }`}
                   >
                     {link.name}
@@ -101,45 +109,50 @@ export default function Navbar({ onOpenSearch }) {
             })}
           </nav>
 
-          {/* Right Action Icons & WhatsApp Button */}
+          {/* Right Action Icons & WhatsApp Inquiry Button */}
           <div className="hidden md:flex items-center space-x-3.5">
-            {/* Search Button */}
-            <button
-              onClick={onOpenSearch}
-              aria-label="Pencarian Destinasi"
-              className={`p-2.5 rounded-full transition-colors ${
-                isScrolled
-                  ? 'text-stone-600 hover:bg-stone-100 hover:text-forest-900'
-                  : 'text-white hover:bg-white/20'
-              }`}
-            >
-              <Search className="w-4 h-4" />
-            </button>
+            {onOpenSearch && (
+              <button
+                type="button"
+                onClick={onOpenSearch}
+                aria-label="Pencarian Destinasi"
+                className={`p-2.5 rounded-full transition-colors ${
+                  isScrolled
+                    ? 'text-stone-600 hover:bg-stone-100 hover:text-forest-900'
+                    : 'text-white hover:bg-white/20'
+                }`}
+              >
+                <Search className="w-4 h-4" />
+              </button>
+            )}
 
-            {/* CTA Button: Informasi Lebih Lanjut */}
-            <a
-              href={getWhatsAppUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide bg-forest-900 text-white hover:bg-forest-800 transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 border border-forest-700/50"
+            {/* CTA Button: Informasi Lebih Lanjut -> Opens InquiryFormModal */}
+            <button
+              type="button"
+              onClick={() => setInquiryOpen(true)}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide bg-forest-900 text-white hover:bg-forest-800 transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 border border-forest-700/50 cursor-pointer"
             >
               <MessageCircle className="w-4 h-4 text-emerald-400" />
               <span>Informasi Lebih Lanjut</span>
-            </a>
+            </button>
           </div>
 
           {/* Mobile Menu Button */}
           <div className="flex items-center space-x-2 lg:hidden">
+            {onOpenSearch && (
+              <button
+                type="button"
+                onClick={onOpenSearch}
+                aria-label="Cari Destinasi"
+                className={`p-2 rounded-full ${
+                  isScrolled ? 'text-stone-700' : 'text-white'
+                }`}
+              >
+                <Search className="w-5 h-5" />
+              </button>
+            )}
             <button
-              onClick={onOpenSearch}
-              aria-label="Cari Destinasi"
-              className={`p-2 rounded-full ${
-                isScrolled ? 'text-stone-700' : 'text-white'
-              }`}
-            >
-              <Search className="w-5 h-5" />
-            </button>
-            <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Menu Navigasi"
               className={`p-2 rounded-full ${
@@ -168,6 +181,7 @@ export default function Navbar({ onOpenSearch }) {
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 className="p-2 rounded-full bg-forest-900 text-stone-300 hover:text-white"
               >
@@ -175,7 +189,7 @@ export default function Navbar({ onOpenSearch }) {
               </button>
             </div>
 
-            <nav className="mt-8 flex flex-col space-y-4">
+            <nav className="mt-6 flex flex-col space-y-3">
               {navLinks.map((link) => {
                 if (link.isRoute) {
                   return (
@@ -204,18 +218,26 @@ export default function Navbar({ onOpenSearch }) {
           </div>
 
           <div className="space-y-3 pt-6 border-t border-forest-800">
-            <a
-              href={getWhatsAppUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-3.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-forest-950 font-semibold text-center flex items-center justify-center gap-2 shadow-lg"
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setInquiryOpen(true);
+              }}
+              className="w-full py-3.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-forest-950 font-semibold text-center flex items-center justify-center gap-2 shadow-lg cursor-pointer"
             >
               <MessageCircle className="w-4 h-4 text-emerald-800" />
               <span>Informasi Lebih Lanjut via WhatsApp</span>
-            </a>
+            </button>
           </div>
         </div>
       )}
+
+      <InquiryFormModal
+        isOpen={inquiryOpen}
+        onClose={() => setInquiryOpen(false)}
+        context="Kunjungan ke Desa Wisata Sangkuliman"
+      />
     </>
   );
 }
