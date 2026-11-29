@@ -15,28 +15,26 @@ export default function ImageWithFallback({
 }) {
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const imgRef = useRef(null);
 
-  // Periksa apakah gambar sudah selesai dimuat atau ada di cache browser
+  // Reset state saat prop src berubah
   useEffect(() => {
     setHasError(false);
-    if (imgRef.current) {
-      if (imgRef.current.complete) {
-        if (imgRef.current.naturalWidth > 0) {
-          setIsLoaded(true);
-        } else if (imgRef.current.naturalWidth === 0 && imgRef.current.src) {
-          setHasError(true);
-        }
-      } else {
-        setIsLoaded(false);
-      }
+    setRetryCount(0);
+    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
+      setIsLoaded(true);
     } else {
       setIsLoaded(false);
     }
   }, [src]);
 
-  // Jika src kosong atau file tidak ditemukan saat dimuat
+  // Jika src kosong atau file gagal dimuat setelah retry
   const showPlaceholder = !src || hasError;
+  const effectiveSrc =
+    src && retryCount > 0
+      ? `${src}${src.includes('?') ? '&' : '?'}v=${retryCount}`
+      : src;
 
   const imageStyle = {
     ...(objectPosition ? { objectPosition } : {}),
@@ -73,15 +71,11 @@ export default function ImageWithFallback({
           <img
             ref={(node) => {
               imgRef.current = node;
-              if (node && node.complete) {
-                if (node.naturalWidth > 0 && !isLoaded) {
-                  setIsLoaded(true);
-                } else if (node.naturalWidth === 0 && node.src && !hasError) {
-                  setHasError(true);
-                }
+              if (node && node.complete && node.naturalWidth > 0 && !isLoaded) {
+                setIsLoaded(true);
               }
             }}
-            src={src}
+            src={effectiveSrc}
             alt={alt}
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
@@ -91,8 +85,12 @@ export default function ImageWithFallback({
               setHasError(false);
             }}
             onError={() => {
-              setHasError(true);
-              setIsLoaded(false);
+              if (retryCount < 1) {
+                setRetryCount((c) => c + 1);
+              } else {
+                setHasError(true);
+                setIsLoaded(false);
+              }
             }}
             onClick={onClick}
             style={imageStyle}

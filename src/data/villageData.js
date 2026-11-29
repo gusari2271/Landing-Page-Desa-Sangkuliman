@@ -1118,7 +1118,7 @@ export const culinaryData = {
       // TODO: verifikasi dengan tim desa
       description: "Kue bolu tradisional berukuran kecil yang dibuat dari kocokan telur, tepung terigu, dan gula pasir, kemudian dipanggang menggunakan cetakan khusus hingga berwarna kuning keemasan. Ciri khasnya terletak pada kulit luar yang agak kering namun bagian dalamnya empuk dengan rasa manis lembut, cocok disantap bersama teh atau kopi.",
       isGeneralDescription: true,
-      photo: null // TODO: ISI DATA foto Kue Baulu jika sudah tersedia
+      photo: "/images/kuliner/baulu.webp"
     },
     {
       name: "Kue Ruti Balok",
@@ -1127,7 +1127,7 @@ export const culinaryData = {
       // TODO: verifikasi dengan tim desa
       description: "Kudapan tradisional berbentuk persegi panjang menyerupai balok kecil yang terbuat dari adonan tepung terigu, gula, telur, dan margarin. Teksturnya padat namun lembut dengan cita rasa manis gurih yang mengenyangkan sebagai teman minum kopi atau teh hangat.",
       isGeneralDescription: true,
-      photo: null // TODO: ISI DATA foto Kue Ruti Balok jika sudah tersedia
+      photo: "/images/kuliner/ruti-balok.webp"
     },
     {
       name: "Kacang Sembunyi",
@@ -1136,7 +1136,7 @@ export const culinaryData = {
       // TODO: verifikasi dengan tim desa
       description: "Camilan kering yang dibuat dari butiran kacang tanah yang digulung dan disembunyikan di dalam lembaran kulit adonan tepung tipis, lalu digoreng bersama lapisan gula karamel. Menghadirkan sensasi tekstur sangat renyah dengan perpaduan rasa manis karamel di luar dan gurih kacang di dalam.",
       isGeneralDescription: true,
-      photo: null // TODO: ISI DATA foto Kacang Sembunyi jika sudah tersedia
+      photo: "/images/kuliner/kacang-sembunyi.webp"
     },
     {
       name: "Kue Cincin",
