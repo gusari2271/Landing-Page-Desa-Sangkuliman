@@ -28,6 +28,36 @@
         renderMode: "chatbubble",
         initialMessage: "",
       };
+
+      // Pastikan semua tautan wa.me (termasuk dari widget eksternal) menggunakan format 6282182978318 tanpa tanda + atau placeholder
+      (function () {
+        var OFFICIAL_WA = "6282182978318";
+        function normalizeWaUrl(url) {
+          if (typeof url !== "string") return url;
+          if (url.indexOf("wa.me/") !== -1 || url.indexOf("whatsapp.com/") !== -1) {
+            return url
+              .replace(/62X+/gi, OFFICIAL_WA)
+              .replace(/wa\.me\/\+62/gi, "wa.me/62")
+              .replace(/phone=\+62/gi, "phone=62")
+              .replace(/username=62X+/gi, "phone=" + OFFICIAL_WA);
+          }
+          return url;
+        }
+        var origOpen = window.open;
+        window.open = function (url, target, features) {
+          return origOpen.call(window, normalizeWaUrl(url), target, features);
+        };
+        document.addEventListener(
+          "click",
+          function (e) {
+            var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+            if (a && a.href && (a.href.indexOf("wa.me/") !== -1 || a.href.indexOf("whatsapp.com/") !== -1)) {
+              a.href = normalizeWaUrl(a.href);
+            }
+          },
+          true
+        );
+      })();
     </script>
     <script src="https://chattrick.id/widget.js" defer></script>
   </body>

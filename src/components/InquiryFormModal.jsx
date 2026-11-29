@@ -249,8 +249,7 @@ export default function InquiryFormModal({
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold">Info Mode Development:</span> Nomor WhatsApp di{' '}
-                <code className="bg-amber-100 px-1 py-0.5 rounded font-mono">siteConfig.whatsapp</code> masih berupa placeholder{' '}
-                <code className="bg-amber-100 px-1 py-0.5 rounded font-mono">62XXXXXXXXXXX</code>.
+                <code className="bg-amber-100 px-1 py-0.5 rounded font-mono">siteConfig.whatsapp</code> belum diisi dengan nomor aktif.
               </div>
             </div>
           )}
