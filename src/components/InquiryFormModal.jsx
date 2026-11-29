@@ -14,7 +14,7 @@ import {
   MapPin,
   User
 } from 'lucide-react';
-import { siteConfig } from '../data/villageData';
+import { siteConfig, formatWaNumber } from '../data/villageData';
 
 /**
  * PANDUAN UBAH ISI FORM PERTANYAAN WHATSAPP:
@@ -180,7 +180,8 @@ export default function InquiryFormModal({
     lines.push("Terima kasih.");
 
     const finalMessage = lines.join("\n");
-    const waUrl = `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(finalMessage)}`;
+    const waNumber = formatWaNumber(siteConfig.whatsapp);
+    const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(finalMessage)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     onClose();
   };
@@ -189,12 +190,13 @@ export default function InquiryFormModal({
   const handleSkipDirectChat = () => {
     const contextLabel = (topic || context || "kunjungan wisata").trim();
     const directMessage = `Halo, saya ingin mendapat informasi lebih lanjut tentang ${contextLabel} di Desa Wisata Sangkuliman.`;
-    const waUrl = `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(directMessage)}`;
+    const waNumber = formatWaNumber(siteConfig.whatsapp);
+    const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(directMessage)}`;
     window.open(waUrl, '_blank', 'noopener,noreferrer');
     onClose();
   };
 
-  const isPlaceholderWa = siteConfig.whatsapp === "62XXXXXXXXXXX";
+  const isPlaceholderWa = !siteConfig.whatsapp || siteConfig.whatsapp.includes("X");
   const isDevMode = typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.DEV;
 
   return createPortal(

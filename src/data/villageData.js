@@ -39,10 +39,10 @@ export const siteConfig = {
     coordinatesDisplay: "Sangkuliman, Kota Bangun, Kutai Kartanegara",
     mapsUrl: "https://maps.google.com/?q=Sangkuliman+Kota+Bangun+Kutai+Kartanegara",
   },
-  // SATU SUMBER NOMOR WHATSAPP UNTUK SELURUH WEBSITE
-  // TODO: ISI DATA dengan nomor WhatsApp resmi Pokdarwis BMT (contoh: 6281234567890)
-  whatsapp: "62XXXXXXXXXXX",
-  whatsappDisplay: "+62 XXX-XXXX-XXXX",
+  // SATU SUMBER NOMOR WHATSAPP & TELEPON RESMI UNTUK SELURUH WEBSITE
+  whatsapp: "6282182978318",
+  whatsappDisplay: "082182978318",
+  phone: "082182978318",
   instagram: "@pokdarwisbmt",
   email: "pokdarwis.bmt.sangkuliman@gmail.com", // TODO: ISI DATA bila ada email resmi
   socials: {
@@ -87,10 +87,22 @@ export const villageInfo = {
 };
 
 /**
+ * Helper untuk menormalisasi nomor telepon Indonesia (08... / +628... / 628...)
+ * agar selalu valid digunakan pada tautan resmi https://wa.me/628...
+ */
+export const formatWaNumber = (raw = "") => {
+  const digits = String(raw || siteConfig.whatsapp).replace(/\D/g, "");
+  if (digits.startsWith("0")) {
+    return `62${digits.slice(1)}`;
+  }
+  return digits;
+};
+
+/**
  * Helper untuk membuat URL WhatsApp dengan pesan dinamis kontekstual
  */
 export const getWhatsAppUrl = (destinationName = "") => {
-  const baseNumber = siteConfig.whatsapp;
+  const baseNumber = formatWaNumber(siteConfig.whatsapp);
   const message = destinationName
     ? `Halo, saya ingin mendapat informasi lebih lanjut tentang ${destinationName} di Desa Wisata Sangkuliman.`
     : `Halo Pengelola Pokdarwis BMT Desa Wisata Sangkuliman, saya ingin mendapat informasi lebih lanjut mengenai kunjungan wisata.`;

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Leaf, MessageSquare, MapPin, Mail, Phone, Heart } from 'lucide-react';
-import { siteConfig } from '../data/villageData';
+import { siteConfig, getWhatsAppUrl } from '../data/villageData';
 import { InstagramIcon, YoutubeIcon, FacebookIcon, TikTokIcon } from './Icons';
 import InquiryFormModal from './InquiryFormModal';
 
@@ -120,7 +120,14 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-gold-400 shrink-0" />
-                <span>{siteConfig.whatsappDisplay}</span>
+                <a
+                  href={getWhatsAppUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-gold-300 transition-colors"
+                >
+                  {siteConfig.whatsappDisplay}
+                </a>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-gold-400 shrink-0" />

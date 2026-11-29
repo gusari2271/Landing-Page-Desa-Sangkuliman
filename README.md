@@ -138,9 +138,10 @@ Buka `src/data/villageData.js` pada bagian `siteConfig`:
 
 ```javascript
 export const siteConfig = {
-  // Ganti dengan nomor WhatsApp resmi Pokdarwis BMT (gunakan kode negara 62 tanpa spasi/tanda +)
-  whatsapp: "6281234567890",
-  whatsappDisplay: "+62 812-3456-7890",
+  // Nomor WhatsApp resmi Pokdarwis BMT (otomatis dinormalisasi ke format 628... untuk wa.me/)
+  whatsapp: "6282182978318",
+  whatsappDisplay: "082182978318",
+  phone: "082182978318",
 
   socials: {
     instagram: "https://www.instagram.com/pokdarwisbmt/",
