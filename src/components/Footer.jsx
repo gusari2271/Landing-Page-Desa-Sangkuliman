@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Leaf, MessageSquare, MapPin, Mail, Phone, Heart } from 'lucide-react';
+import { MessageSquare, MapPin, Mail, Phone, Heart } from 'lucide-react';
 import { siteConfig, getWhatsAppUrl } from '../data/villageData';
 import { InstagramIcon, YoutubeIcon, FacebookIcon, TikTokIcon } from './Icons';
 import InquiryFormModal from './InquiryFormModal';
@@ -18,9 +18,11 @@ export default function Footer() {
           {/* Brand Col */}
           <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-forest-900 text-gold-400 flex items-center justify-center border border-forest-700">
-                <Leaf className="w-5 h-5" />
-              </div>
+              <img
+                src={siteConfig.logo}
+                alt="Logo Resmi Pokdarwis Desa Wisata Sangkuliman"
+                className="w-12 h-12 object-contain shrink-0"
+              />
               <div>
                 <span className="block font-serif text-xl font-bold tracking-wider text-white uppercase">
                   Sangkuliman

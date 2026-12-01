@@ -268,13 +268,26 @@ Seluruh tarif resmi dikelola terpusat di `src/data/villageData.js`:
 3. Skrip tersebut otomatis memperbaiki rotasi EXIF, mempertajam detail gambar (*unsharp mask* & kontras), dan mengonversinya menjadi format `.webp` berukuran ringan di `public/images/`.
 4. Rincian pemetaan nama file sumber ke file `.webp` tercatat lengkap di `src/data/photoMap.md`.
 
-### 7. Cara Mengubah Isi Form Pertanyaan WhatsApp (`InquiryFormModal.jsx`)
+### 7. Cara Mengubah Isi Form Pertanyaan WhatsApp (`InquiryFormModal.jsx` & `inquiryMessage.js`)
 
-Buka `src/components/InquiryFormModal.jsx`:
+Form pertanyaan WhatsApp dibagi menjadi dua file agar mudah dikelola:
 
-- **Mengubah pilihan chip Tujuan / Minat Berkunjung**: Edit array `INTEREST_OPTIONS` di bagian atas file.
-- **Mengubah pilihan chip Kebutuhan Layanan**: Edit array `SERVICE_OPTIONS` di bagian atas file.
-- **Mengubah format teks pesan WhatsApp**: Edit bagian fungsi `handleSendWhatsApp` di dalam `InquiryFormModal.jsx`.
+1. **Sumber Data Pilihan Otomatis (`src/data/villageData.js`)**:
+   - **Daftar 13 Homestay & Tarif Acuan**: Dibaca langsung dari `homestays.list`, `homestays.pricing`, dan `homestays.priceNote`. Setiap perubahan nama/jumlah kamar/tarif homestay otomatis ikut tampil di kartu *"Detail Menginap"*.
+   - **Ukuran Perahu/Gubang & Tarif per Orang**: Dibaca langsung dari `transportation.boats`.
+   - **9 Rute Paket Susuri Danau & Sungai (Long Boat)**: Dibaca langsung dari `transportation.charterTrips.routes`.
+   - **Tarif Kapal Feri Liang Ulu (PP)**: Dibaca langsung dari `transportation.ferry.tariffs`.
+   - **Nomor Tujuan WhatsApp**: Dibaca dari `siteConfig.whatsapp` (dinormalisasi otomatis oleh `formatWaNumber`).
+
+2. **Opsi Form & Format Pesan Bergaya Surat (`src/utils/inquiryMessage.js`)**:
+   - **Mengubah chip Kebutuhan Layanan**: Edit `SERVICE_OPTIONS`.
+   - **Mengubah opsi tempat tidur, makan, atau titik berangkat perahu**: Edit `SLEEP_OPTIONS`, `MEAL_OPTIONS`, `BOAT_TYPES`, atau `BOAT_DEPARTURE_OPTIONS`.
+   - **Mengubah format surat WhatsApp**: Edit fungsi `buildInquiryWhatsAppMessage` (salam sesuai jam perangkat, perkenalan, rencana tanggal & jumlah orang, tujuan bebas, daftar bernomor `*Yang kami butuhkan:*`, catatan tambahan, dan penutup sopan tanpa emoji/tanpa harga).
+   - **Mengubah pesan tombol "Lewati dan Chat Langsung"**: Edit fungsi `buildSkipWhatsAppMessage`.
+
+3. **Tampilan & Validasi Modal (`src/components/InquiryFormModal.jsx`)**:
+   - Mengatur urutan field (Nama & Asal → Textarea Tujuan → Tanggal Kedatangan & Kepulangan dengan hitung malam otomatis → Stepper Dewasa & Anak → Chip Layanan dengan panel expand halus untuk Homestay, Perahu, dan Feri → Pesan Tambahan).
+   - State form tidak disimpan ke storage; saat dibuka ulang dari halaman/konteks lain, form selalu mulai bersih dengan preselect sesuai halaman asal.
 
 ---
 

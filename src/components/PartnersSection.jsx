@@ -1,6 +1,6 @@
 import React from 'react';
-import { Trees, ShieldCheck, Heart, Sparkles, Building2 } from 'lucide-react';
-import { partnersList } from '../data/villageData';
+import { ShieldCheck } from 'lucide-react';
+import { partnersList, siteConfig } from '../data/villageData';
 
 export default function PartnersSection() {
   return (
@@ -30,8 +30,16 @@ export default function PartnersSection() {
               key={index}
               className="bg-white/90 backdrop-blur-sm p-4 sm:p-5 rounded-2xl border border-stone-200/80 shadow-soft hover:shadow-md transition-all duration-300 flex flex-col items-center justify-center text-center group hover:-translate-y-1"
             >
-              <div className="w-11 h-11 rounded-full bg-forest-50 text-forest-800 flex items-center justify-center mb-3 group-hover:bg-forest-900 group-hover:text-gold-400 transition-colors">
-                <ShieldCheck className="w-5 h-5" />
+              <div className="w-12 h-12 rounded-full bg-forest-50 text-forest-800 flex items-center justify-center mb-3 group-hover:bg-forest-900 group-hover:text-gold-400 transition-colors overflow-hidden p-1.5">
+                {partner.code === 'POKDARWIS' ? (
+                  <img
+                    src={siteConfig.logo}
+                    alt="Logo Pokdarwis BMT Desa Sangkuliman"
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <ShieldCheck className="w-5 h-5" />
+                )}
               </div>
               <h3 className="font-serif text-xs sm:text-sm font-bold text-forest-950 group-hover:text-forest-800 transition-colors line-clamp-2">
                 {partner.name}

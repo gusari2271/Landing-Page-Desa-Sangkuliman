@@ -70,6 +70,7 @@ export const siteConfig = {
     }
   ],
   bestTime: "Saat air pasang besar dan musim kemarau.",
+  logo: "/images/logo/logo-sangkuliman.webp",
   heroImage: "/images/hero/cover.webp",
   videoEmbed: "https://www.youtube.com/embed/ScMzIvxBSi4?autoplay=1",
 };

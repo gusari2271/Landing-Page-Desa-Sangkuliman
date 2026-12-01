@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, Menu, X, Leaf, MessageCircle } from 'lucide-react';
+import { Search, Menu, X, MessageCircle } from 'lucide-react';
+import { siteConfig } from '../data/villageData';
 import InquiryFormModal from './InquiryFormModal';
 
 export default function Navbar({ onOpenSearch }) {
@@ -45,15 +46,11 @@ export default function Navbar({ onOpenSearch }) {
           
           {/* Logo Brand */}
           <Link to="/" className="flex items-center gap-3 group focus:outline-none">
-            <div
-              className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${
-                isScrolled
-                  ? 'bg-forest-900 text-gold-400 shadow-md'
-                  : 'bg-white/20 backdrop-blur-md text-white border border-white/30 group-hover:bg-forest-800'
-              }`}
-            >
-              <Leaf className="w-5 h-5 transition-transform group-hover:rotate-12" />
-            </div>
+            <img
+              src={siteConfig.logo}
+              alt="Logo Resmi Pokdarwis Desa Wisata Sangkuliman"
+              className="w-11 h-11 object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105 shrink-0"
+            />
             <div>
               <span
                 className={`block font-serif text-lg sm:text-xl font-bold tracking-wider uppercase transition-colors ${
@@ -172,9 +169,11 @@ export default function Navbar({ onOpenSearch }) {
           <div>
             <div className="flex items-center justify-between border-b border-forest-800 pb-5">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-forest-800 text-gold-400 flex items-center justify-center">
-                  <Leaf className="w-5 h-5" />
-                </div>
+                <img
+                  src={siteConfig.logo}
+                  alt="Logo Resmi Pokdarwis Desa Wisata Sangkuliman"
+                  className="w-10 h-10 object-contain shrink-0"
+                />
                 <div>
                   <h3 className="font-serif text-lg font-bold text-white">Desa Wisata Sangkuliman</h3>
                   <p className="text-xs text-stone-400">The Magical of Sangkuliman</p>
