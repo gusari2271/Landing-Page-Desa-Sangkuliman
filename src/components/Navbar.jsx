@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Search, Menu, X, MessageCircle } from 'lucide-react';
-import { siteConfig } from '../data/villageData';
+import { useLanguage } from '../context/LanguageContext';
 import InquiryFormModal from './InquiryFormModal';
+import LanguageSwitcher from './LanguageSwitcher';
 
 export default function Navbar({ onOpenSearch }) {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -10,6 +11,8 @@ export default function Navbar({ onOpenSearch }) {
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const location = useLocation();
   const isHomePage = location.pathname === '/';
+  const { isEn, data } = useLanguage();
+  const { siteConfig } = data;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -24,12 +27,12 @@ export default function Navbar({ onOpenSearch }) {
   }, []);
 
   const navLinks = [
-    { name: 'Beranda', href: isHomePage ? '#beranda' : '/' },
-    { name: 'Tentang & Sejarah', href: isHomePage ? '#tentang' : '/#tentang' },
-    { name: 'Pilihan Spot', href: isHomePage ? '#kategori' : '/#kategori' },
-    { name: 'Homestay', isRoute: true, href: '/homestay' },
-    // { name: 'Transportasi', isRoute: true, href: '/transportasi' },
-    { name: 'Kuliner', isRoute: true, href: '/kuliner' },
+    { name: isEn ? 'Home' : 'Beranda', href: isHomePage ? '#beranda' : '/' },
+    { name: isEn ? 'About & History' : 'Tentang & Sejarah', href: isHomePage ? '#tentang' : '/#tentang' },
+    { name: isEn ? 'Destinations' : 'Pilihan Spot', href: isHomePage ? '#kategori' : '/#kategori' },
+    { name: isEn ? 'Homestays' : 'Homestay', isRoute: true, href: '/homestay' },
+    // { name: isEn ? 'Transport' : 'Transportasi', isRoute: true, href: '/transportasi' },
+    { name: isEn ? 'Local Food' : 'Kuliner', isRoute: true, href: '/kuliner' },
     { name: 'Link Hub', href: isHomePage ? '#linkhub' : '/#linkhub' },
   ];
 
@@ -48,7 +51,7 @@ export default function Navbar({ onOpenSearch }) {
           <Link to="/" className="flex items-center gap-3 group focus:outline-none">
             <img
               src={siteConfig.logo}
-              alt="Logo Resmi Pokdarwis Desa Wisata Sangkuliman"
+              alt={isEn ? 'Official Logo of Pokdarwis Sangkuliman Tourism Village' : 'Logo Resmi Pokdarwis Desa Wisata Sangkuliman'}
               className="w-11 h-11 object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105 shrink-0"
             />
             <div>
@@ -64,7 +67,7 @@ export default function Navbar({ onOpenSearch }) {
                   isScrolled ? 'text-stone-500' : 'text-stone-200'
                 }`}
               >
-                Desa Ekowisata • Kukar
+                {isEn ? 'Eco-Tourism Village • Kukar' : 'Desa Ekowisata • Kukar'}
               </span>
             </div>
           </Link>
@@ -76,9 +79,9 @@ export default function Navbar({ onOpenSearch }) {
               if (link.isRoute) {
                 return (
                   <Link
-                    key={link.name}
+                    key={link.href}
                     to={link.href}
-                    className={`text-sm font-medium tracking-wide transition-all relative py-1 hover:text-gold-500 ${
+                    className={`text-sm font-medium tracking-wide whitespace-nowrap transition-all relative py-1 hover:text-gold-500 ${
                       isActiveRoute
                         ? isScrolled
                           ? 'text-forest-900 font-bold underline underline-offset-8 decoration-gold-500 decoration-2'
@@ -94,9 +97,9 @@ export default function Navbar({ onOpenSearch }) {
               }
               return (
                 <a
-                  key={link.name}
+                  key={link.href}
                   href={link.href}
-                  className={`text-sm font-medium tracking-wide transition-all relative py-1 hover:text-gold-500 ${
+                  className={`text-sm font-medium tracking-wide whitespace-nowrap transition-all relative py-1 hover:text-gold-500 ${
                     isScrolled ? 'text-stone-700 hover:text-forest-900' : 'text-stone-100 hover:text-white'
                   }`}
                 >
@@ -106,13 +109,15 @@ export default function Navbar({ onOpenSearch }) {
             })}
           </nav>
 
-          {/* Right Action Icons & WhatsApp Inquiry Button */}
-          <div className="hidden md:flex items-center space-x-3.5">
+          {/* Right Action Icons, Language Switcher & WhatsApp Inquiry Button */}
+          <div className="hidden md:flex items-center space-x-2.5">
+            <LanguageSwitcher variant={isScrolled ? 'light' : 'dark'} />
+
             {onOpenSearch && (
               <button
                 type="button"
                 onClick={onOpenSearch}
-                aria-label="Pencarian Destinasi"
+                aria-label={isEn ? 'Search Destinations' : 'Pencarian Destinasi'}
                 className={`p-2.5 rounded-full transition-colors ${
                   isScrolled
                     ? 'text-stone-600 hover:bg-stone-100 hover:text-forest-900'
@@ -127,20 +132,23 @@ export default function Navbar({ onOpenSearch }) {
             <button
               type="button"
               onClick={() => setInquiryOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide bg-forest-900 text-white hover:bg-forest-800 transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 border border-forest-700/50 cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide whitespace-nowrap bg-forest-900 text-white hover:bg-forest-800 transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 border border-forest-700/50 cursor-pointer"
             >
               <MessageCircle className="w-4 h-4 text-emerald-400" />
-              <span>Informasi Lebih Lanjut</span>
+              <span>{isEn ? 'More Info' : 'Informasi Lebih Lanjut'}</span>
             </button>
           </div>
 
           {/* Mobile Menu Button */}
           <div className="flex items-center space-x-2 lg:hidden">
+            <div className="md:hidden">
+              <LanguageSwitcher variant={isScrolled ? 'light' : 'dark'} />
+            </div>
             {onOpenSearch && (
               <button
                 type="button"
                 onClick={onOpenSearch}
-                aria-label="Cari Destinasi"
+                aria-label={isEn ? 'Search Destinations' : 'Cari Destinasi'}
                 className={`p-2 rounded-full ${
                   isScrolled ? 'text-stone-700' : 'text-white'
                 }`}
@@ -151,7 +159,7 @@ export default function Navbar({ onOpenSearch }) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Menu Navigasi"
+              aria-label={isEn ? 'Navigation Menu' : 'Menu Navigasi'}
               className={`p-2 rounded-full ${
                 isScrolled ? 'text-stone-900 bg-stone-100' : 'text-white bg-white/15'
               }`}
@@ -171,11 +179,11 @@ export default function Navbar({ onOpenSearch }) {
               <div className="flex items-center gap-3">
                 <img
                   src={siteConfig.logo}
-                  alt="Logo Resmi Pokdarwis Desa Wisata Sangkuliman"
+                  alt={isEn ? 'Official Logo of Pokdarwis Sangkuliman Tourism Village' : 'Logo Resmi Pokdarwis Desa Wisata Sangkuliman'}
                   className="w-10 h-10 object-contain shrink-0"
                 />
                 <div>
-                  <h3 className="font-serif text-lg font-bold text-white">Desa Wisata Sangkuliman</h3>
+                  <h3 className="font-serif text-lg font-bold text-white">{siteConfig.name}</h3>
                   <p className="text-xs text-stone-400">The Magical of Sangkuliman</p>
                 </div>
               </div>
@@ -193,7 +201,7 @@ export default function Navbar({ onOpenSearch }) {
                 if (link.isRoute) {
                   return (
                     <Link
-                      key={link.name}
+                      key={link.href}
                       to={link.href}
                       onClick={() => setMobileMenuOpen(false)}
                       className="text-lg font-serif tracking-wide py-2 text-stone-200 hover:text-gold-400 border-b border-forest-900/60"
@@ -204,7 +212,7 @@ export default function Navbar({ onOpenSearch }) {
                 }
                 return (
                   <a
-                    key={link.name}
+                    key={link.href}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
                     className="text-lg font-serif tracking-wide py-2 text-stone-200 hover:text-gold-400 border-b border-forest-900/60"
@@ -217,6 +225,12 @@ export default function Navbar({ onOpenSearch }) {
           </div>
 
           <div className="space-y-3 pt-6 border-t border-forest-800">
+            <div className="flex items-center justify-between pb-1">
+              <span className="text-xs text-stone-400 font-medium">
+                {isEn ? 'Language' : 'Bahasa'}
+              </span>
+              <LanguageSwitcher variant="dark" />
+            </div>
             <button
               type="button"
               onClick={() => {
@@ -226,7 +240,7 @@ export default function Navbar({ onOpenSearch }) {
               className="w-full py-3.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-forest-950 font-semibold text-center flex items-center justify-center gap-2 shadow-lg cursor-pointer"
             >
               <MessageCircle className="w-4 h-4 text-emerald-800" />
-              <span>Informasi Lebih Lanjut via WhatsApp</span>
+              <span>{isEn ? 'More Info via WhatsApp' : 'Informasi Lebih Lanjut via WhatsApp'}</span>
             </button>
           </div>
         </div>
@@ -235,7 +249,7 @@ export default function Navbar({ onOpenSearch }) {
       <InquiryFormModal
         isOpen={inquiryOpen}
         onClose={() => setInquiryOpen(false)}
-        context="Kunjungan ke Desa Wisata Sangkuliman"
+        context={isEn ? 'Visit to Sangkuliman Tourism Village' : 'Kunjungan ke Desa Wisata Sangkuliman'}
       />
     </>
   );

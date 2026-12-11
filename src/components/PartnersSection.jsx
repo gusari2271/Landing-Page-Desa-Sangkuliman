@@ -1,8 +1,11 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { partnersList, siteConfig } from '../data/villageData';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function PartnersSection() {
+  const { isEn, data } = useLanguage();
+  const { partnersList, siteConfig } = data;
+
   return (
     <section id="mitra" className="py-14 sm:py-20 bg-cream-100 border-y border-stone-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -11,15 +14,25 @@ export default function PartnersSection() {
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
             <span className="text-xs uppercase font-bold tracking-[0.25em] text-gold-600 block mb-1.5">
-              KOLABORASI & PELESTARIAN
+              {isEn ? 'PARTNERS & CONSERVATION' : 'KOLABORASI & PELESTARIAN'}
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-forest-950">
-              Mitra Kerja Sama <span className="italic font-light text-forest-800">& Kelembagaan Desa</span>
+              {isEn ? (
+                <>
+                  Our Partners <span className="italic font-light text-forest-800">& Village Groups</span>
+                </>
+              ) : (
+                <>
+                  Mitra Kerja Sama <span className="italic font-light text-forest-800">& Kelembagaan Desa</span>
+                </>
+              )}
             </h2>
           </div>
 
           <p className="text-stone-500 text-xs sm:text-sm max-w-md font-light">
-            Bersama mewujudkan ekowisata berkelanjutan, menjaga konservasi satwa langka, dan merawat alam Sangkuliman.
+            {isEn
+              ? 'Working together to support green tourism, protect rare wildlife, and care for Sangkuliman\'s nature.'
+              : 'Bersama mewujudkan ekowisata berkelanjutan, menjaga konservasi satwa langka, dan merawat alam Sangkuliman.'}
           </p>
         </div>
 
@@ -34,7 +47,7 @@ export default function PartnersSection() {
                 {partner.code === 'POKDARWIS' ? (
                   <img
                     src={siteConfig.logo}
-                    alt="Logo Pokdarwis BMT Desa Sangkuliman"
+                    alt={isEn ? 'Pokdarwis BMT Sangkuliman Logo' : 'Logo Pokdarwis BMT Desa Sangkuliman'}
                     className="w-full h-full object-contain"
                   />
                 ) : (

@@ -21,6 +21,7 @@ import TransportationPage from './components/TransportationPage';
 import HomestayPage from './components/HomestayPage';
 import HomestayDetailPage from './components/HomestayDetailPage';
 import ScrollToTop from './components/ScrollToTop';
+import { LanguageProvider } from './context/LanguageContext';
 
 function HomePage({ onOpenVideo, onOpenBrochure, onOpenSearch }) {
   return (
@@ -72,6 +73,7 @@ export default function App() {
   const [isBrochureModalOpen, setIsBrochureModalOpen] = useState(false);
 
   return (
+    <LanguageProvider>
     <BrowserRouter>
       <ScrollToTop />
       
@@ -151,5 +153,6 @@ export default function App() {
 
       </div>
     </BrowserRouter>
+    </LanguageProvider>
   );
 }

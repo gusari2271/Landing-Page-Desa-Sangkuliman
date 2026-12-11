@@ -10,7 +10,7 @@ import {
   Sparkles,
   ShieldCheck
 } from 'lucide-react';
-import { linkHubItems } from '../data/villageData';
+import { useLanguage } from '../context/LanguageContext';
 import { InstagramIcon, YoutubeIcon, FacebookIcon, TikTokIcon } from './Icons';
 import InquiryFormModal from './InquiryFormModal';
 
@@ -28,6 +28,8 @@ export default function CentralLinkHub({ onOpenBrochure }) {
   const [copied, setCopied] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(false);
+  const { isEn, data } = useLanguage();
+  const { linkHubItems } = data;
 
   const handleShareLink = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -46,13 +48,23 @@ export default function CentralLinkHub({ onOpenBrochure }) {
         <div className="text-center max-w-2xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-forest-100 text-forest-900 border border-forest-200 text-xs font-bold uppercase tracking-widest mb-3">
             <Sparkles className="w-3.5 h-3.5 text-gold-600" />
-            <span>LINK HUB RESMI SATU PINTU</span>
+            <span>{isEn ? 'OFFICIAL ALL-IN-ONE LINK HUB' : 'LINK HUB RESMI SATU PINTU'}</span>
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-forest-950">
-            Satu Pintu Akses <span className="italic font-light text-forest-800">Wisata Sangkuliman</span>
+            {isEn ? (
+              <>
+                One-Stop Access <span className="italic font-light text-forest-800">to Sangkuliman</span>
+              </>
+            ) : (
+              <>
+                Satu Pintu Akses <span className="italic font-light text-forest-800">Wisata Sangkuliman</span>
+              </>
+            )}
           </h2>
           <p className="text-stone-600 text-sm sm:text-base font-light mt-3">
-            Akses seluruh informasi resmi, konsultasi WhatsApp Pokdarwis BMT, panduan navigasi jalan/feri, dan media sosial terverifikasi.
+            {isEn
+              ? 'Find all official village links in one place: WhatsApp chat with Pokdarwis BMT, map directions, and verified social media.'
+              : 'Akses seluruh informasi resmi, konsultasi WhatsApp Pokdarwis BMT, panduan navigasi jalan/feri, dan media sosial terverifikasi.'}
           </p>
 
           {/* Share & QR Code Quick Action Bar */}
@@ -62,7 +74,15 @@ export default function CentralLinkHub({ onOpenBrochure }) {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cream-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold border border-stone-300 transition-all shadow-sm"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Tautan Disalin!' : 'Salin Tautan Website'}</span>
+              <span>
+                {copied
+                  ? isEn
+                    ? 'Link Copied!'
+                    : 'Tautan Disalin!'
+                  : isEn
+                  ? 'Copy Website Link'
+                  : 'Salin Tautan Website'}
+              </span>
             </button>
 
             <button
@@ -70,7 +90,7 @@ export default function CentralLinkHub({ onOpenBrochure }) {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cream-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold border border-stone-300 transition-all shadow-sm"
             >
               <QrCode className="w-3.5 h-3.5 text-forest-900" />
-              <span>Kode QR Desa</span>
+              <span>{isEn ? 'Village QR Code' : 'Kode QR Desa'}</span>
             </button>
           </div>
         </div>
@@ -226,7 +246,11 @@ export default function CentralLinkHub({ onOpenBrochure }) {
         {/* Verification Guarantee Badge */}
         <div className="mt-8 p-4 rounded-2xl bg-cream-100 border border-stone-200/80 flex items-center justify-center gap-3 text-stone-600 text-xs text-center">
           <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-          <span>Seluruh tautan di atas dikelola resmi oleh Pokdarwis BMT & Pengelola Desa Wisata Sangkuliman</span>
+          <span>
+            {isEn
+              ? 'All links above are officially managed by Pokdarwis BMT & Sangkuliman Tourism Village'
+              : 'Seluruh tautan di atas dikelola resmi oleh Pokdarwis BMT & Pengelola Desa Wisata Sangkuliman'}
+          </span>
         </div>
 
       </div>
@@ -235,14 +259,20 @@ export default function CentralLinkHub({ onOpenBrochure }) {
       {showQrModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl text-center relative border border-stone-200">
-            <h3 className="font-serif text-xl font-bold text-forest-950 mb-1">Scan QR Desa Sangkuliman</h3>
-            <p className="text-xs text-stone-500 mb-6">Pindai dengan kamera ponsel untuk membuka website resmi</p>
+            <h3 className="font-serif text-xl font-bold text-forest-950 mb-1">
+              {isEn ? 'Scan Sangkuliman QR Code' : 'Scan QR Desa Sangkuliman'}
+            </h3>
+            <p className="text-xs text-stone-500 mb-6">
+              {isEn
+                ? 'Scan with your phone camera to open our official website'
+                : 'Pindai dengan kamera ponsel untuk membuka website resmi'}
+            </p>
             
             <div className="bg-cream-100 p-6 rounded-2xl inline-block border border-stone-200 shadow-inner mb-6">
               <div className="w-48 h-48 bg-white p-3 rounded-xl flex items-center justify-center border border-stone-200">
                 <img
                   src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://desawisatasangkuliman.id"
-                  alt="QR Code Desa Wisata Sangkuliman"
+                  alt={isEn ? 'Sangkuliman Tourism Village QR Code' : 'QR Code Desa Wisata Sangkuliman'}
                   className="w-full h-full object-contain"
                 />
               </div>
@@ -252,7 +282,7 @@ export default function CentralLinkHub({ onOpenBrochure }) {
               onClick={() => setShowQrModal(false)}
               className="w-full py-2.5 rounded-full bg-forest-900 hover:bg-forest-800 text-white text-sm font-semibold transition-colors"
             >
-              Tutup
+              {isEn ? 'Close' : 'Tutup'}
             </button>
           </div>
         </div>
@@ -260,7 +290,11 @@ export default function CentralLinkHub({ onOpenBrochure }) {
       <InquiryFormModal
         isOpen={inquiryOpen}
         onClose={() => setInquiryOpen(false)}
-        context="Link Hub Resmi Desa Wisata Sangkuliman"
+        context={
+          isEn
+            ? 'Official Link Hub of Sangkuliman Tourism Village'
+            : 'Link Hub Resmi Desa Wisata Sangkuliman'
+        }
       />
     </section>
   );

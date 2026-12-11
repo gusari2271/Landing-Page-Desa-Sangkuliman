@@ -1,4 +1,4 @@
-# 🌿 Website Resmi Desa Wisata Sangkuliman
+# Website Resmi Desa Wisata Sangkuliman
 
 ### _"The Magical of Sangkuliman" — The Living Heritage of Nature_
 
@@ -261,11 +261,11 @@ Seluruh tarif resmi dikelola terpusat di `src/data/villageData.js`:
 ### 6. Cara Menaruh & Mengoptimasi Foto dari Folder `Data Sangkuliman` ke `public/images/`
 
 1. Taruh foto asli di subfolder yang sesuai pada `Data Sangkuliman/` (`DWS HOMESTAY`, `DWS KULINER`, atau `DWS TRANSPORTASI`) atau langsung di `public/images/{kategori}/`.
-2. Jalankan skrip optimasi & *image enhancement* otomatis:
+2. Jalankan skrip optimasi & _image enhancement_ otomatis:
    ```bash
    python scripts/optimize_all_images.py
    ```
-3. Skrip tersebut otomatis memperbaiki rotasi EXIF, mempertajam detail gambar (*unsharp mask* & kontras), dan mengonversinya menjadi format `.webp` berukuran ringan di `public/images/`.
+3. Skrip tersebut otomatis memperbaiki rotasi EXIF, mempertajam detail gambar (_unsharp mask_ & kontras), dan mengonversinya menjadi format `.webp` berukuran ringan di `public/images/`.
 4. Rincian pemetaan nama file sumber ke file `.webp` tercatat lengkap di `src/data/photoMap.md`.
 
 ### 7. Cara Mengubah Isi Form Pertanyaan WhatsApp (`InquiryFormModal.jsx` & `inquiryMessage.js`)
@@ -273,7 +273,7 @@ Seluruh tarif resmi dikelola terpusat di `src/data/villageData.js`:
 Form pertanyaan WhatsApp dibagi menjadi dua file agar mudah dikelola:
 
 1. **Sumber Data Pilihan Otomatis (`src/data/villageData.js`)**:
-   - **Daftar 13 Homestay & Tarif Acuan**: Dibaca langsung dari `homestays.list`, `homestays.pricing`, dan `homestays.priceNote`. Setiap perubahan nama/jumlah kamar/tarif homestay otomatis ikut tampil di kartu *"Detail Menginap"*.
+   - **Daftar 13 Homestay & Tarif Acuan**: Dibaca langsung dari `homestays.list`, `homestays.pricing`, dan `homestays.priceNote`. Setiap perubahan nama/jumlah kamar/tarif homestay otomatis ikut tampil di kartu _"Detail Menginap"_.
    - **Ukuran Perahu/Gubang & Tarif per Orang**: Dibaca langsung dari `transportation.boats`.
    - **9 Rute Paket Susuri Danau & Sungai (Long Boat)**: Dibaca langsung dari `transportation.charterTrips.routes`.
    - **Tarif Kapal Feri Liang Ulu (PP)**: Dibaca langsung dari `transportation.ferry.tariffs`.

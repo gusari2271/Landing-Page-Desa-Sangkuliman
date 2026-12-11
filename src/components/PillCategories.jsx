@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, Waves, Utensils, BookOpen, Compass, ArrowRight, Home, Ship } from 'lucide-react';
-import { discoverPills } from '../data/villageData';
+import { useLanguage } from '../context/LanguageContext';
 import ImageWithFallback from './ContentBlocks/ImageWithFallback';
 
 const iconMap = {
@@ -15,6 +15,9 @@ const iconMap = {
 };
 
 export default function PillCategories() {
+  const { isEn, data } = useLanguage();
+  const { discoverPills } = data;
+
   return (
     <section id="jelajah" className="py-14 sm:py-20 bg-cream-100 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -26,20 +29,31 @@ export default function PillCategories() {
               DISCOVER SANGKULIMAN
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-forest-950 leading-tight">
-              Kekayaan Pusaka{' '}
-              <span className="italic font-light text-forest-800">Desa Wisata Sangkuliman</span>
+              {isEn ? (
+                <>
+                  Natural & Cultural Treasures of{' '}
+                  <span className="italic font-light text-forest-800">Sangkuliman</span>
+                </>
+              ) : (
+                <>
+                  Kekayaan Pusaka{' '}
+                  <span className="italic font-light text-forest-800">Desa Wisata Sangkuliman</span>
+                </>
+              )}
             </h2>
           </div>
 
           <div className="lg:col-span-5 space-y-3">
             <p className="text-stone-600 text-sm sm:text-base font-light leading-relaxed">
-              Temukan keajaiban alam dan kearifan masyarakat Kutai Kartanegara: tarian sakral penjaga kampung, satwa langka pesut & bekantan, gurihnya Iwak Basumap, hingga 13 homestay warga dan transportasi susur danau.
+              {isEn
+                ? 'Discover the nature and local traditions of Kutai Kartanegara: the traditional Jepen dance, rare Mahakam dolphins and proboscis monkeys, delicious Iwak Basumap, 13 local homestays, and scenic lake boat rides.'
+                : 'Temukan keajaiban alam dan kearifan masyarakat Kutai Kartanegara: tarian sakral penjaga kampung, satwa langka pesut & bekantan, gurihnya Iwak Basumap, hingga 13 homestay warga dan transportasi susur danau.'}
             </p>
             <a
               href="#kategori"
               className="inline-flex items-center gap-2 text-sm font-semibold text-forest-900 hover:text-gold-600 transition-colors group"
             >
-              <span>Lihat Semua Pilihan Spot & Layanan</span>
+              <span>{isEn ? 'See All Spots & Services' : 'Lihat Semua Pilihan Spot & Layanan'}</span>
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </a>
           </div>

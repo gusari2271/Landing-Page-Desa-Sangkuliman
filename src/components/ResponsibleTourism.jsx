@@ -1,7 +1,10 @@
 import { ShieldCheck, Heart, AlertCircle } from 'lucide-react';
-import { responsibleTourism } from '../data/villageData';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function ResponsibleTourism() {
+  const { isEn, data } = useLanguage();
+  const { responsibleTourism } = data;
+
   return (
     <section id="etika" className="py-16 sm:py-20 bg-forest-950 text-white relative overflow-hidden">
       
@@ -14,14 +17,18 @@ export default function ResponsibleTourism() {
         <div className="max-w-3xl mx-auto text-center mb-12 space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-forest-900 text-gold-400 border border-forest-800 text-xs font-bold uppercase tracking-widest">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>KODE ETIK PENGUNJUNG</span>
+            <span>{isEn ? 'VISITOR GUIDELINES' : 'KODE ETIK PENGUNJUNG'}</span>
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
-            Wisata Bertanggung Jawab <br />
-            <span className="italic font-light text-gold-300">Menjaga Pusaka Lestari Sangkuliman</span>
+            {isEn ? 'Responsible Tourism' : 'Wisata Bertanggung Jawab'} <br />
+            <span className="italic font-light text-gold-300">
+              {isEn ? 'Protecting the Nature of Sangkuliman' : 'Menjaga Pusaka Lestari Sangkuliman'}
+            </span>
           </h2>
           <p className="text-stone-300 text-sm sm:text-base font-light leading-relaxed">
-            Keindahan alam dan kelangsungan satwa langka hanya dapat bertahan jika kita bersama-sama memperlakukan alam dengan rasa hormat dan kasih sayang.
+            {isEn
+              ? 'Natural beauty and rare wildlife can only survive when we all treat nature with respect and care.'
+              : 'Keindahan alam dan kelangsungan satwa langka hanya dapat bertahan jika kita bersama-sama memperlakukan alam dengan rasa hormat dan kasih sayang.'}
           </p>
         </div>
 
@@ -50,7 +57,9 @@ export default function ResponsibleTourism() {
               </div>
 
               <div className="mt-5 pt-3 border-t border-forest-800/80 text-[11px] text-stone-400 italic">
-                Prinsip Pokdarwis BMT & Tim Desa Ramah Lingkungan
+                {isEn
+                  ? 'Guideline by Pokdarwis BMT & Eco-Friendly Village Team'
+                  : 'Prinsip Pokdarwis BMT & Tim Desa Ramah Lingkungan'}
               </div>
             </div>
           ))}
@@ -62,14 +71,16 @@ export default function ResponsibleTourism() {
                 <Heart className="w-5 h-5 fill-current" />
               </div>
               <h3 className="font-serif text-lg font-bold text-gold-200 mb-2">
-                Dukung Ekonomi Hijau Warga
+                {isEn ? 'Support the Local Green Economy' : 'Dukung Ekonomi Hijau Warga'}
               </h3>
               <p className="text-stone-300 text-xs sm:text-sm font-light leading-relaxed">
-                Setiap kunjungan yang santun, pembelian kuliner Iwak Basumap, kue tradisional, serta sewa perahu warga langsung mendukung kesejahteraan nelayan dan konservasi perairan Mahakam.
+                {isEn
+                  ? 'Every respectful visit, plate of Iwak Basumap, local snack, and boat rental directly supports local fishermen and helps protect the Mahakam waters.'
+                  : 'Setiap kunjungan yang santun, pembelian kuliner Iwak Basumap, kue tradisional, serta sewa perahu warga langsung mendukung kesejahteraan nelayan dan konservasi perairan Mahakam.'}
               </p>
             </div>
             <div className="mt-5 pt-3 border-t border-forest-800/80 text-[11px] text-gold-300 font-semibold">
-              Kearifan Lokal Sangkuliman
+              {isEn ? 'Sangkuliman Local Wisdom' : 'Kearifan Lokal Sangkuliman'}
             </div>
           </div>
         </div>

@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageSquare, MapPin, Mail, Phone, Heart } from 'lucide-react';
-import { siteConfig, getWhatsAppUrl } from '../data/villageData';
+import { useLanguage } from '../context/LanguageContext';
 import { InstagramIcon, YoutubeIcon, FacebookIcon, TikTokIcon } from './Icons';
 import InquiryFormModal from './InquiryFormModal';
 
 export default function Footer() {
   const [inquiryOpen, setInquiryOpen] = useState(false);
+  const { isEn, data } = useLanguage();
+  const { siteConfig, getWhatsAppUrl } = data;
 
   return (
     <footer className="bg-forest-950 text-stone-300 pt-16 pb-12 border-t border-forest-900">
@@ -20,7 +22,7 @@ export default function Footer() {
             <div className="flex items-center gap-3">
               <img
                 src={siteConfig.logo}
-                alt="Logo Resmi Pokdarwis Desa Wisata Sangkuliman"
+                alt={isEn ? 'Official Logo of Pokdarwis Sangkuliman Tourism Village' : 'Logo Resmi Pokdarwis Desa Wisata Sangkuliman'}
                 className="w-12 h-12 object-contain shrink-0"
               />
               <div>
@@ -28,20 +30,22 @@ export default function Footer() {
                   Sangkuliman
                 </span>
                 <span className="block text-[10px] tracking-[0.2em] uppercase text-stone-400 font-medium">
-                  Desa Ekowisata • Kutai Kartanegara
+                  {isEn ? 'Eco-Tourism Village • Kutai Kartanegara' : 'Desa Ekowisata • Kutai Kartanegara'}
                 </span>
               </div>
             </div>
 
             <p className="text-stone-400 text-sm font-light leading-relaxed">
-              Desa Wisata Sangkuliman merupakan pulau dataran tinggi diapit 2 sungai dan 2 danau dengan kekayaan satwa Pesut Mahakam dan Bekantan, pemukiman terpadu sejak 1990, serta kearifan tradisi nelayan yang asri.
+              {isEn
+                ? 'Sangkuliman Tourism Village is a highland island village between 2 rivers and 2 lakes, home to Mahakam dolphins and proboscis monkeys, a neat 1990 village, and living fishing traditions.'
+                : 'Desa Wisata Sangkuliman merupakan pulau dataran tinggi diapit 2 sungai dan 2 danau dengan kekayaan satwa Pesut Mahakam dan Bekantan, pemukiman terpadu sejak 1990, serta kearifan tradisi nelayan yang asri.'}
             </p>
 
             {/* Hashtag Identitas Desa */}
             <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] font-semibold text-gold-300/90">
               {siteConfig.hashtags.map((tag, idx) => (
                 <span key={idx} className="bg-forest-900/80 px-2.5 py-1 rounded-md border border-forest-800">
-                  #{tag.replace(/\s+/g, '')}
+                  #{tag.replace(/[^A-Za-z0-9]/g, '')}
                 </span>
               ))}
             </div>
@@ -97,21 +101,25 @@ export default function Footer() {
 
           {/* Nav Links Column */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="font-serif text-base font-bold text-white tracking-wide">Navigasi Utama</h4>
+            <h4 className="font-serif text-base font-bold text-white tracking-wide">
+              {isEn ? 'Main Navigation' : 'Navigasi Utama'}
+            </h4>
             <ul className="space-y-2 text-xs sm:text-sm font-light text-stone-400">
-              <li><a href="/#beranda" className="hover:text-gold-300 transition-colors">Beranda Utama</a></li>
-              <li><a href="/#tentang" className="hover:text-gold-300 transition-colors">Sejarah Pemukiman 1990</a></li>
-              <li><a href="/#kategori" className="hover:text-gold-300 transition-colors">Direktori Destinasi</a></li>
-              <li><Link to="/homestay" className="hover:text-gold-300 transition-colors">Homestay Warga (13 Rumah)</Link></li>
-              <li><Link to="/transportasi" className="hover:text-gold-300 transition-colors">Transportasi & Paket Susur</Link></li>
-              <li><Link to="/kuliner" className="hover:text-gold-300 transition-colors">Kuliner & Kedai BMT</Link></li>
-              <li><a href="/#linkhub" className="hover:text-gold-300 transition-colors">Pusat Link Hub Resmi</a></li>
+              <li><a href="/#beranda" className="hover:text-gold-300 transition-colors">{isEn ? 'Home' : 'Beranda Utama'}</a></li>
+              <li><a href="/#tentang" className="hover:text-gold-300 transition-colors">{isEn ? '1990 Village History' : 'Sejarah Pemukiman 1990'}</a></li>
+              <li><a href="/#kategori" className="hover:text-gold-300 transition-colors">{isEn ? 'Destinations Directory' : 'Direktori Destinasi'}</a></li>
+              <li><Link to="/homestay" className="hover:text-gold-300 transition-colors">{isEn ? 'Local Homestays (13 Houses)' : 'Homestay Warga (13 Rumah)'}</Link></li>
+              <li><Link to="/transportasi" className="hover:text-gold-300 transition-colors">{isEn ? 'Transport & Boat Tours' : 'Transportasi & Paket Susur'}</Link></li>
+              <li><Link to="/kuliner" className="hover:text-gold-300 transition-colors">{isEn ? 'Local Food & Kedai BMT' : 'Kuliner & Kedai BMT'}</Link></li>
+              <li><a href="/#linkhub" className="hover:text-gold-300 transition-colors">{isEn ? 'Official Link Hub' : 'Pusat Link Hub Resmi'}</a></li>
             </ul>
           </div>
 
           {/* Contact & Location Col */}
           <div className="lg:col-span-4 space-y-3">
-            <h4 className="font-serif text-base font-bold text-white tracking-wide">Sekretariat Pengelola</h4>
+            <h4 className="font-serif text-base font-bold text-white tracking-wide">
+              {isEn ? 'Management Office' : 'Sekretariat Pengelola'}
+            </h4>
             <div className="space-y-2.5 text-xs sm:text-sm font-light text-stone-400">
               <p className="font-medium text-gold-300">
                 {siteConfig.manager.pokdarwis}
@@ -142,7 +150,11 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400 font-light">
-          <p>© {new Date().getFullYear()} Desa Wisata Sangkuliman. Dikelola oleh Pokdarwis BMT & Tim Desa Ramah Lingkungan.</p>
+          <p>
+            {isEn
+              ? `© ${new Date().getFullYear()} Sangkuliman Tourism Village. Managed by Pokdarwis BMT & Eco-Friendly Village Team.`
+              : `© ${new Date().getFullYear()} Desa Wisata Sangkuliman. Dikelola oleh Pokdarwis BMT & Tim Desa Ramah Lingkungan.`}
+          </p>
           <div className="flex items-center gap-1">
             <span>The Magical of Sangkuliman</span>
             <Heart className="w-3.5 h-3.5 text-emerald-500 fill-current inline ml-1" />
@@ -153,7 +165,7 @@ export default function Footer() {
       <InquiryFormModal
         isOpen={inquiryOpen}
         onClose={() => setInquiryOpen(false)}
-        context="Kontak Pengelola Pokdarwis BMT"
+        context={isEn ? 'Contact Pokdarwis BMT Team' : 'Kontak Pengelola Pokdarwis BMT'}
       />
     </footer>
   );

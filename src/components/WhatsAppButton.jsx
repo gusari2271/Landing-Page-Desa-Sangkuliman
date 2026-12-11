@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { MessageCircle } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import InquiryFormModal from './InquiryFormModal';
 
 /**
@@ -10,14 +11,16 @@ import InquiryFormModal from './InquiryFormModal';
 export default function WhatsAppButton({
   destinationName = "",
   context = "",
-  label = "Informasi Lebih Lanjut",
+  label,
   sublabel = "",
   variant = "primary", // 'primary' | 'secondary' | 'outline' | 'gold' | 'compact'
   className = "",
   showIcon = true,
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const { isEn } = useLanguage();
   const topicContext = context || destinationName || "";
+  const effectiveLabel = label || (isEn ? 'More Information' : 'Informasi Lebih Lanjut');
 
   const getVariantStyles = () => {
     switch (variant) {
@@ -40,14 +43,18 @@ export default function WhatsAppButton({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        aria-label={`Tanyakan informasi ${topicContext || 'Desa Wisata Sangkuliman'} via WhatsApp`}
+        aria-label={
+          isEn
+            ? `Ask about ${topicContext || 'Sangkuliman Tourism Village'} via WhatsApp`
+            : `Tanyakan informasi ${topicContext || 'Desa Wisata Sangkuliman'} via WhatsApp`
+        }
         className={`inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full transition-all duration-300 hover:-translate-y-0.5 group cursor-pointer ${getVariantStyles()} ${className}`}
       >
         {showIcon && (
           <MessageCircle className="w-4 h-4 text-emerald-400 shrink-0 transition-transform group-hover:scale-110" />
         )}
         <div className="text-left leading-tight">
-          <span className="block text-sm sm:text-base">{label}</span>
+          <span className="block text-sm sm:text-base">{effectiveLabel}</span>
           {sublabel && (
             <span className="block text-[10px] opacity-80 font-normal tracking-wide mt-0.5">
               {sublabel}

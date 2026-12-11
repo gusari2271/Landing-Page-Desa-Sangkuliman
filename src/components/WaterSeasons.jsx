@@ -1,8 +1,10 @@
 import React from 'react';
 import { Waves, Droplets, Sun, CheckCircle2, Clock } from 'lucide-react';
-import { waterSeasons, siteConfig } from '../data/villageData';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function WaterSeasons() {
+  const { isEn, data } = useLanguage();
+  const { waterSeasons, siteConfig } = data;
   const icons = [Waves, Droplets, Sun];
 
   return (
@@ -13,14 +15,26 @@ export default function WaterSeasons() {
         <div className="max-w-3xl mx-auto text-center mb-12 space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-forest-100 text-forest-900 border border-forest-200 text-xs font-bold uppercase tracking-widest">
             <Waves className="w-3.5 h-3.5 text-gold-600" />
-            <span>Siklus Alam Danau & Sungai</span>
+            <span>{isEn ? 'Natural Lake & River Cycle' : 'Siklus Alam Danau & Sungai'}</span>
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-forest-950">
-            Musim di Sangkuliman <br />
-            <span className="italic font-light text-forest-800">Tiga Wajah Keindahan Alam</span>
+            {isEn ? 'Seasons in Sangkuliman' : 'Musim di Sangkuliman'} <br />
+            <span className="italic font-light text-forest-800">
+              {isEn ? 'Three Faces of Natural Beauty' : 'Tiga Wajah Keindahan Alam'}
+            </span>
           </h2>
           <p className="text-stone-600 text-sm sm:text-base font-light leading-relaxed">
-            Keadaan air danau terbagi menjadi tiga fase khas oleh Pokdarwis BMT. Waktu terbaik berkunjung adalah saat <strong>air pasang besar</strong> dan <strong>musim kemarau</strong>.
+            {isEn ? (
+              <>
+                Pokdarwis BMT divides the lake water into three distinct seasons. The best times to visit are during the{' '}
+                <strong>high-water season</strong> and the <strong>dry season</strong>.
+              </>
+            ) : (
+              <>
+                Keadaan air danau terbagi menjadi tiga fase khas oleh Pokdarwis BMT. Waktu terbaik berkunjung adalah saat{' '}
+                <strong>air pasang besar</strong> dan <strong>musim kemarau</strong>.
+              </>
+            )}
           </p>
         </div>
 
@@ -39,7 +53,7 @@ export default function WaterSeasons() {
                       <Icon className="w-6 h-6" />
                     </div>
                     <span className="text-[10px] uppercase font-bold tracking-wider px-3 py-1 rounded-full bg-gold-100 text-forest-950">
-                      Fase {idx + 1}
+                      {isEn ? `Phase ${idx + 1}` : `Fase ${idx + 1}`}
                     </span>
                   </div>
 
@@ -66,7 +80,9 @@ export default function WaterSeasons() {
                 </div>
 
                 <div className="pt-4 border-t border-stone-100 text-xs">
-                  <span className="text-stone-400 block font-light text-[11px]">Rekomendasi Aktivitas:</span>
+                  <span className="text-stone-400 block font-light text-[11px]">
+                    {isEn ? 'Recommended Activities:' : 'Rekomendasi Aktivitas:'}
+                  </span>
                   <span className="font-semibold text-forest-900">{season.bestActivity}</span>
                 </div>
               </div>
@@ -78,7 +94,10 @@ export default function WaterSeasons() {
         <div className="max-w-3xl mx-auto p-4 sm:p-5 rounded-2xl bg-forest-900 text-white flex items-center justify-center gap-3 text-center text-xs sm:text-sm shadow-md">
           <Clock className="w-5 h-5 text-gold-400 shrink-0" />
           <span>
-            <strong>Waktu Terbaik Berkunjung:</strong> {siteConfig.bestTime} (menyesuaikan agenda wisata perairan & camping daratan).
+            <strong>{isEn ? 'Best Time to Visit:' : 'Waktu Terbaik Berkunjung:'}</strong> {siteConfig.bestTime}{' '}
+            {isEn
+              ? '(great for both boat tours and dry-season camping).'
+              : '(menyesuaikan agenda wisata perairan & camping daratan).'}
           </span>
         </div>
 
