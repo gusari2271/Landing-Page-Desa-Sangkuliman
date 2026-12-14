@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import ImageWithFallback from './ImageWithFallback';
 
 export default function SplitBlock({
@@ -12,6 +13,7 @@ export default function SplitBlock({
   photoZoom = 1,
   photoFit = "cover",
 }) {
+  const { isEn } = useLanguage();
   const [isVisible, setIsVisible] = useState(false);
   const blockRef = useRef(null);
 
@@ -64,7 +66,7 @@ export default function SplitBlock({
             )}
             <ImageWithFallback
               src={imageSrc}
-              alt={title || "Dokumentasi Sangkuliman"}
+              alt={title || (isEn ? 'Sangkuliman Photo' : 'Dokumentasi Sangkuliman')}
               className={`w-full h-80 sm:h-96 md:h-[420px] ${
                 photoFit === 'contain' ? 'object-contain object-center' : 'object-cover'
               }`}
@@ -85,7 +87,7 @@ export default function SplitBlock({
           }`}
         >
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest-100 text-forest-900 text-[10px] font-bold uppercase tracking-widest border border-forest-200/60">
-            <span>DOKUMENTASI & KEARIFAN</span>
+            <span>{isEn ? 'STORIES & LOCAL WISDOM' : 'DOKUMENTASI & KEARIFAN'}</span>
           </div>
 
           {title && (

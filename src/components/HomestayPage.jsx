@@ -16,7 +16,7 @@ import {
   Leaf,
   Ship
 } from 'lucide-react';
-import { homestays } from '../data/villageData';
+import { useLanguage } from '../context/LanguageContext';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import WhatsAppButton from './WhatsAppButton';
@@ -26,6 +26,8 @@ import GalleryCarousel from './ContentBlocks/GalleryCarousel';
 export default function HomestayPage({ onOpenSearch }) {
   const [roomFilter, setRoomFilter] = useState('all'); // 'all' | '1' | '2'
   const [searchQuery, setSearchQuery] = useState('');
+  const { isEn, data } = useLanguage();
+  const { homestays } = data;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -35,22 +37,34 @@ export default function HomestayPage({ onOpenSearch }) {
     return homestays.list.filter((item) => {
       const matchesRoom =
         roomFilter === 'all' || String(item.rooms) === roomFilter;
+      const q = searchQuery.trim().toLowerCase();
       const matchesQuery =
-        !searchQuery.trim() ||
-        item.name.toLowerCase().includes(searchQuery.trim().toLowerCase()) ||
-        item.size.toLowerCase().includes(searchQuery.trim().toLowerCase());
+        !q ||
+        item.name.toLowerCase().includes(q) ||
+        item.fruitName.toLowerCase().includes(q) ||
+        item.size.toLowerCase().includes(q);
       return matchesRoom && matchesQuery;
     });
-  }, [roomFilter, searchQuery]);
+  }, [homestays.list, roomFilter, searchQuery]);
 
   const count1Room = useMemo(
     () => homestays.list.filter((h) => h.rooms === 1).length,
-    []
+    [homestays.list]
   );
   const count2Rooms = useMemo(
     () => homestays.list.filter((h) => h.rooms === 2).length,
-    []
+    [homestays.list]
   );
+
+  const formatRooms = (n) => {
+    if (!isEn) return `${n} Kamar`;
+    return n === 1 ? '1 Room' : `${n} Rooms`;
+  };
+
+  const formatToilets = (n) => {
+    if (!isEn) return `${n} Toilet`;
+    return n === 1 ? '1 Toilet' : `${n} Toilets`;
+  };
 
   return (
     <div className="min-h-screen bg-[#FBF9F5] text-slate-800 flex flex-col">
@@ -61,7 +75,11 @@ export default function HomestayPage({ onOpenSearch }) {
         <div className="absolute inset-0 z-0">
           <ImageWithFallback
             src="/images/homestay/cover.webp"
-            alt="Suasana rumah homestay warga di Pemukiman Terpadu Desa Wisata Sangkuliman"
+            alt={
+              isEn
+                ? 'Local family homestays in the planned village of Sangkuliman'
+                : 'Suasana rumah homestay warga di Pemukiman Terpadu Desa Wisata Sangkuliman'
+            }
             priority={true}
             className="w-full h-full object-cover object-center opacity-35"
           />
@@ -74,13 +92,17 @@ export default function HomestayPage({ onOpenSearch }) {
             className="inline-flex items-center gap-2 text-xs sm:text-sm text-gold-300 hover:text-white mb-6 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Kembali ke Beranda</span>
+            <span>{isEn ? 'Back to Home' : 'Kembali ke Beranda'}</span>
           </Link>
 
           <div className="max-w-3xl space-y-4">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-gold-300 text-xs font-bold uppercase tracking-widest">
               <Home className="w-3.5 h-3.5" />
-              <span>13 Homestay Warga • 22 Kamar • Identitas Nama Buah</span>
+              <span>
+                {isEn
+                  ? '13 Local Homestays • 22 Rooms • Named After Local Fruits'
+                  : '13 Homestay Warga • 22 Kamar • Identitas Nama Buah'}
+              </span>
             </div>
             <h1 className="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight">
               {homestays.summary.title}
@@ -96,19 +118,25 @@ export default function HomestayPage({ onOpenSearch }) {
               <span className="font-serif text-2xl sm:text-3xl font-bold text-gold-300 block">
                 {homestays.summary.totalHomestays}
               </span>
-              <span className="text-xs text-stone-200">Homestay Warga</span>
+              <span className="text-xs text-stone-200">
+                {isEn ? 'Local Homestays' : 'Homestay Warga'}
+              </span>
             </div>
             <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
               <span className="font-serif text-2xl sm:text-3xl font-bold text-gold-300 block">
                 {homestays.summary.totalRooms}
               </span>
-              <span className="text-xs text-stone-200">Total Kamar Siap Pakai</span>
+              <span className="text-xs text-stone-200">
+                {isEn ? 'Rooms Ready' : 'Total Kamar Siap Pakai'}
+              </span>
             </div>
             <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
               <span className="font-serif text-2xl sm:text-3xl font-bold text-gold-300 block">
                 {homestays.summary.toiletsPerHouse}
               </span>
-              <span className="text-xs text-stone-200">Toilet di Setiap Rumah</span>
+              <span className="text-xs text-stone-200">
+                {isEn ? 'Toilets per House' : 'Toilet di Setiap Rumah'}
+              </span>
             </div>
           </div>
         </div>
@@ -121,13 +149,15 @@ export default function HomestayPage({ onOpenSearch }) {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-1.5 max-w-2xl">
               <span className="text-xs font-bold uppercase tracking-widest text-gold-600 block">
-                TARIF & FASILITAS RESMI
+                {isEn ? 'OFFICIAL RATES & FACILITIES' : 'TARIF & FASILITAS RESMI'}
               </span>
               <h2 id="tarif-homestay-heading" className="font-serif text-2xl sm:text-3xl font-bold text-forest-950">
-                Rincian Tarif Menginap & Konsumsi Homestay
+                {isEn ? 'Homestay Room & Meal Rates' : 'Rincian Tarif Menginap & Konsumsi Homestay'}
               </h2>
               <p className="text-sm text-stone-600">
-                Pengunjung dapat memilih menginap di kamar maupun menggunakan area ruang tamu/lesehan beserta opsi hidangan warga.
+                {isEn
+                  ? 'Guests can choose a private bedroom or a shared living-room floor space, with optional home-cooked meals.'
+                  : 'Pengunjung dapat memilih menginap di kamar maupun menggunakan area ruang tamu/lesehan beserta opsi hidangan warga.'}
               </p>
             </div>
             <p className="text-xs text-stone-500 italic flex items-center gap-1.5 shrink-0">
@@ -167,7 +197,10 @@ export default function HomestayPage({ onOpenSearch }) {
                       </span>
                     </div>
                     <p className="text-xs text-stone-600 bg-cream-100/80 p-2.5 rounded-xl border border-stone-200/60">
-                      <strong className="text-forest-950">Fasilitas:</strong> {item.facilities}
+                      <strong className="text-forest-950">
+                        {isEn ? 'Includes:' : 'Fasilitas:'}
+                      </strong>{' '}
+                      {item.facilities}
                     </p>
                   </div>
                 </div>
@@ -182,20 +215,26 @@ export default function HomestayPage({ onOpenSearch }) {
             <div className="space-y-2 max-w-2xl">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-900/10 text-forest-900 text-xs font-bold uppercase tracking-wider">
                 <Leaf className="w-3.5 h-3.5 text-emerald-700" />
-                <span>Identitas Khas Nama Buah</span>
+                <span>{isEn ? 'Named After Local Fruits' : 'Identitas Khas Nama Buah'}</span>
               </div>
               <h2 id="daftar-homestay-heading" className="font-serif text-2xl sm:text-3xl font-bold text-forest-950">
-                Pilih dari 13 Homestay Rumah Warga
+                {isEn ? 'Choose from 13 Local Family Homestays' : 'Pilih dari 13 Homestay Rumah Warga'}
               </h2>
               <p className="text-sm text-stone-600">
-                Setiap homestay di Desa Sangkuliman dinamai berdasarkan nama buah-buahan lokal dan memiliki 2 buah toilet di dalam rumah. Bandingkan ukuran rumah serta jumlah kamar di bawah ini.
+                {isEn
+                  ? 'Every homestay in Sangkuliman is named after a local fruit and comes with 2 toilets inside the house. Compare house sizes and room counts below.'
+                  : 'Setiap homestay di Desa Sangkuliman dinamai berdasarkan nama buah-buahan lokal dan memiliki 2 buah toilet di dalam rumah. Bandingkan ukuran rumah serta jumlah kamar di bawah ini.'}
               </p>
             </div>
 
             {/* Filter & Search Controls */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               {/* Filter Jumlah Kamar */}
-              <div className="inline-flex p-1 rounded-full bg-white border border-stone-200 shadow-2xs" role="group" aria-label="Filter jumlah kamar">
+              <div
+                className="inline-flex p-1 rounded-full bg-white border border-stone-200 shadow-2xs"
+                role="group"
+                aria-label={isEn ? 'Filter by number of rooms' : 'Filter jumlah kamar'}
+              >
                 <button
                   type="button"
                   onClick={() => setRoomFilter('all')}
@@ -205,7 +244,7 @@ export default function HomestayPage({ onOpenSearch }) {
                       : 'text-stone-600 hover:text-forest-950'
                   }`}
                 >
-                  Semua ({homestays.list.length})
+                  {isEn ? `All (${homestays.list.length})` : `Semua (${homestays.list.length})`}
                 </button>
                 <button
                   type="button"
@@ -216,7 +255,7 @@ export default function HomestayPage({ onOpenSearch }) {
                       : 'text-stone-600 hover:text-forest-950'
                   }`}
                 >
-                  1 Kamar ({count1Room})
+                  {isEn ? `1 Room (${count1Room})` : `1 Kamar (${count1Room})`}
                 </button>
                 <button
                   type="button"
@@ -227,7 +266,7 @@ export default function HomestayPage({ onOpenSearch }) {
                       : 'text-stone-600 hover:text-forest-950'
                   }`}
                 >
-                  2 Kamar ({count2Rooms})
+                  {isEn ? `2 Rooms (${count2Rooms})` : `2 Kamar (${count2Rooms})`}
                 </button>
               </div>
 
@@ -238,8 +277,8 @@ export default function HomestayPage({ onOpenSearch }) {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari nama buah / homestay..."
-                  aria-label="Cari nama homestay"
+                  placeholder={isEn ? 'Search fruit or homestay name...' : 'Cari nama buah / homestay...'}
+                  aria-label={isEn ? 'Search homestay name' : 'Cari nama homestay'}
                   className="w-full pl-9 pr-3.5 py-2 rounded-full bg-white border border-stone-300 focus:border-forest-800 text-xs sm:text-sm focus:outline-none"
                 />
               </div>
@@ -250,10 +289,12 @@ export default function HomestayPage({ onOpenSearch }) {
           {filteredHomestays.length === 0 ? (
             <div className="bg-white rounded-3xl p-10 text-center border border-stone-200 space-y-3">
               <p className="font-serif text-xl font-bold text-forest-950">
-                Homestay tidak ditemukan
+                {isEn ? 'No homestay found' : 'Homestay tidak ditemukan'}
               </p>
               <p className="text-sm text-stone-600">
-                Tidak ada homestay yang cocok dengan filter atau kata kunci "{searchQuery}".
+                {isEn
+                  ? `No homestay matches your filter or search "${searchQuery}".`
+                  : `Tidak ada homestay yang cocok dengan filter atau kata kunci "${searchQuery}".`}
               </p>
               <button
                 type="button"
@@ -263,7 +304,7 @@ export default function HomestayPage({ onOpenSearch }) {
                 }}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-forest-900 text-white text-xs font-semibold"
               >
-                Tampilkan Semua 13 Homestay
+                {isEn ? 'Show All 13 Homestays' : 'Tampilkan Semua 13 Homestay'}
               </button>
             </div>
           ) : (
@@ -280,7 +321,11 @@ export default function HomestayPage({ onOpenSearch }) {
                   >
                     <ImageWithFallback
                       src={item.photos && item.photos[0]}
-                      alt={`Rumah ${item.name} di Desa Wisata Sangkuliman`}
+                      alt={
+                        isEn
+                          ? `${item.name} in Sangkuliman Tourism Village`
+                          : `Rumah ${item.name} di Desa Wisata Sangkuliman`
+                      }
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/20"></div>
@@ -292,7 +337,7 @@ export default function HomestayPage({ onOpenSearch }) {
                         <span>{item.fruitName}</span>
                       </span>
                       <span className="px-2.5 py-1 rounded-full bg-white/90 text-forest-950 text-[11px] font-bold">
-                        {item.rooms} Kamar
+                        {formatRooms(item.rooms)}
                       </span>
                     </div>
 
@@ -319,18 +364,24 @@ export default function HomestayPage({ onOpenSearch }) {
                       <div className="grid grid-cols-3 gap-2 pt-1">
                         <div className="p-2.5 rounded-xl bg-[#FBF9F5] border border-stone-200/80 text-center">
                           <Ruler className="w-3.5 h-3.5 text-gold-600 mx-auto mb-1" />
-                          <span className="block text-[10px] text-stone-500">Ukuran</span>
+                          <span className="block text-[10px] text-stone-500">
+                            {isEn ? 'Size' : 'Ukuran'}
+                          </span>
                           <strong className="text-xs font-bold text-forest-950">{item.size}</strong>
                         </div>
                         <div className="p-2.5 rounded-xl bg-[#FBF9F5] border border-stone-200/80 text-center">
                           <BedDouble className="w-3.5 h-3.5 text-gold-600 mx-auto mb-1" />
-                          <span className="block text-[10px] text-stone-500">Kamar</span>
-                          <strong className="text-xs font-bold text-forest-950">{item.rooms} Kamar</strong>
+                          <span className="block text-[10px] text-stone-500">
+                            {isEn ? 'Rooms' : 'Kamar'}
+                          </span>
+                          <strong className="text-xs font-bold text-forest-950">{formatRooms(item.rooms)}</strong>
                         </div>
                         <div className="p-2.5 rounded-xl bg-[#FBF9F5] border border-stone-200/80 text-center">
                           <Bath className="w-3.5 h-3.5 text-gold-600 mx-auto mb-1" />
-                          <span className="block text-[10px] text-stone-500">Toilet</span>
-                          <strong className="text-xs font-bold text-forest-950">{item.toilets} Toilet</strong>
+                          <span className="block text-[10px] text-stone-500">
+                            {isEn ? 'Toilets' : 'Toilet'}
+                          </span>
+                          <strong className="text-xs font-bold text-forest-950">{formatToilets(item.toilets)}</strong>
                         </div>
                       </div>
                     </div>
@@ -338,7 +389,7 @@ export default function HomestayPage({ onOpenSearch }) {
                     <div className="pt-3 border-t border-stone-200/80 flex items-center justify-between gap-2">
                       <div>
                         <span className="text-[10px] uppercase tracking-wider text-stone-500 block">
-                          Tarif Kamar
+                          {isEn ? 'Room Rate' : 'Tarif Kamar'}
                         </span>
                         <span className="font-serif text-sm font-bold text-forest-900">
                           Rp 100.000 – 200.000
@@ -349,7 +400,7 @@ export default function HomestayPage({ onOpenSearch }) {
                         to={`/homestay/${item.slug}`}
                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest-900 hover:bg-forest-800 text-white text-xs font-semibold transition-colors"
                       >
-                        <span>Lihat Detail</span>
+                        <span>{isEn ? 'View Details' : 'Lihat Detail'}</span>
                         <ArrowRight className="w-3.5 h-3.5 text-gold-300" />
                       </Link>
                     </div>
@@ -364,20 +415,28 @@ export default function HomestayPage({ onOpenSearch }) {
         <section aria-labelledby="interior-homestay-heading" className="space-y-4">
           <div className="max-w-2xl space-y-1">
             <span className="text-xs font-bold uppercase tracking-widest text-gold-600 block">
-              SUASANA DALAM RUMAH WARGA
+              {isEn ? 'INSIDE LOCAL HOMES' : 'SUASANA DALAM RUMAH WARGA'}
             </span>
             <h2 id="interior-homestay-heading" className="font-serif text-2xl sm:text-3xl font-bold text-forest-950">
-              Gambaran Ruang Tamu, Ruang Makan, & Fasilitas Rumah
+              {isEn
+                ? 'Living Rooms, Dining Areas & Home Facilities'
+                : 'Gambaran Ruang Tamu, Ruang Makan, & Fasilitas Rumah'}
             </h2>
             <p className="text-sm text-stone-600">
-              Dokumentasi suasana ruang tamu, akses kamar, ruang makan, serta area dapur dan 2 pintu toilet di rumah homestay warga Desa Sangkuliman.
+              {isEn
+                ? 'Photos of the living room, bedrooms, dining area, kitchen, and 2 toilets inside Sangkuliman family homestays.'
+                : 'Dokumentasi suasana ruang tamu, akses kamar, ruang makan, serta area dapur dan 2 pintu toilet di rumah homestay warga Desa Sangkuliman.'}
             </p>
           </div>
 
           <GalleryCarousel
             images={homestays.interiorPhotos.map((p) => p.src)}
-            title="Dokumentasi Interior Rumah Homestay Warga"
-            caption="Suasana ruang tamu/lesehan, ruang makan, dapur, dan 2 pintu fasilitas toilet di rumah warga."
+            title={isEn ? 'Local Homestay Interior Gallery' : 'Dokumentasi Interior Rumah Homestay Warga'}
+            caption={
+              isEn
+                ? 'Living room / floor-mat area, dining room, kitchen, and 2 toilets inside local family homes.'
+                : 'Suasana ruang tamu/lesehan, ruang makan, dapur, dan 2 pintu fasilitas toilet di rumah warga.'
+            }
           />
         </section>
 
@@ -385,20 +444,26 @@ export default function HomestayPage({ onOpenSearch }) {
         <section className="rounded-3xl bg-gradient-to-br from-forest-950 via-forest-900 to-forest-800 text-white p-7 sm:p-10 shadow-xl border border-forest-700/60 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <span className="text-xs font-bold uppercase tracking-widest text-gold-300 block">
-              TANYAKAN KETERSEDIAAN HOMESTAY
+              {isEn ? 'CHECK HOMESTAY AVAILABILITY' : 'TANYAKAN KETERSEDIAAN HOMESTAY'}
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold">
-              Rencanakan Menginap di Kampung Nelayan
+              {isEn ? 'Plan Your Stay in the Fishing Village' : 'Rencanakan Menginap di Kampung Nelayan'}
             </h2>
             <p className="text-xs sm:text-sm text-stone-200 font-light leading-relaxed">
-              Tanyakan ketersediaan kamar homestay pilihan Anda, kebutuhan ruang tamu/lesehan untuk rombongan, maupun paket makan malam dan sarapan pagi warga melalui WhatsApp Pokdarwis BMT.
+              {isEn
+                ? 'Ask about room availability at your preferred homestay, shared floor space for groups, or home-cooked meals and breakfast via WhatsApp with Pokdarwis BMT.'
+                : 'Tanyakan ketersediaan kamar homestay pilihan Anda, kebutuhan ruang tamu/lesehan untuk rombongan, maupun paket makan malam dan sarapan pagi warga melalui WhatsApp Pokdarwis BMT.'}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3.5">
             <WhatsAppButton
-              destinationName="Homestay Rumah Warga Desa Wisata Sangkuliman"
-              label="Informasi Lebih Lanjut"
+              destinationName={
+                isEn
+                  ? 'Local Homestays at Sangkuliman Tourism Village'
+                  : 'Homestay Rumah Warga Desa Wisata Sangkuliman'
+              }
+              label={isEn ? 'More Information' : 'Informasi Lebih Lanjut'}
               variant="gold"
             />
             <Link
@@ -406,7 +471,7 @@ export default function HomestayPage({ onOpenSearch }) {
               className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/20 transition-colors"
             >
               <Ship className="w-4 h-4 text-gold-300" />
-              <span>Lihat Info Transportasi</span>
+              <span>{isEn ? 'See Transport Info' : 'Lihat Info Transportasi'}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

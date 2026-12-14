@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X, Maximize2 } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import ImageWithFallback from './ImageWithFallback';
 
 export default function GalleryCarousel({
@@ -11,16 +12,18 @@ export default function GalleryCarousel({
     "/images/pemukiman-1990/3.webp",
   ],
   caption = "",
-  title = "Galeri Foto Eksplorasi",
+  title,
   className = "",
   photoFit = "cover",
   photoPosition = "center",
   photoZoom = 1,
 }) {
+  const { isEn } = useLanguage();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const touchStartX = useRef(null);
 
+  const effectiveTitle = title || (isEn ? 'Photo Gallery' : 'Galeri Foto Eksplorasi');
   const total = images ? images.length : 0;
 
   const handlePrev = () => {
@@ -74,9 +77,9 @@ export default function GalleryCarousel({
     const diff = touchStartX.current - touchEndX;
 
     if (diff > 50) {
-      handleNext(); // swipe left -> next
+      handleNext();
     } else if (diff < -50) {
-      handlePrev(); // swipe right -> prev
+      handlePrev();
     }
     touchStartX.current = null;
   };
@@ -87,13 +90,15 @@ export default function GalleryCarousel({
       {/* Header */}
       <div className="text-center mb-8">
         <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-gold-600 block mb-1">
-          DOKUMENTASI FOTO
+          {isEn ? 'PHOTO GALLERY' : 'DOKUMENTASI FOTO'}
         </span>
         <h3 className="font-serif text-2xl sm:text-3xl font-bold text-forest-950">
-          {title}
+          {effectiveTitle}
         </h3>
         <p className="text-xs text-stone-500 font-light mt-1">
-          Gunakan tombol panah atau geser di layar untuk melihat dokumentasi lainnya.
+          {isEn
+            ? 'Use the arrow buttons or swipe the screen to see more photos.'
+            : 'Gunakan tombol panah atau geser di layar untuk melihat dokumentasi lainnya.'}
         </p>
       </div>
 
@@ -118,7 +123,7 @@ export default function GalleryCarousel({
           <ImageWithFallback
             key={images[currentIndex]}
             src={images[currentIndex]}
-            alt={`${title} - Foto ${currentIndex + 1}`}
+            alt={`${effectiveTitle} - ${isEn ? 'Photo' : 'Foto'} ${currentIndex + 1}`}
             priority={true}
             className={`w-full h-full transition-all duration-500 relative z-10 cursor-pointer ${
               photoFit === 'contain' ? 'object-contain object-center' : 'object-cover'
@@ -136,7 +141,7 @@ export default function GalleryCarousel({
             </span>
             <button
               onClick={() => setLightboxOpen(true)}
-              aria-label="Buka Foto Layar Penuh"
+              aria-label={isEn ? 'Open Fullscreen Photo' : 'Buka Foto Layar Penuh'}
               className="p-2 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md text-white transition-colors"
             >
               <Maximize2 className="w-4 h-4" />
@@ -149,14 +154,14 @@ export default function GalleryCarousel({
           <>
             <button
               onClick={handlePrev}
-              aria-label="Foto Sebelumnya"
+              aria-label={isEn ? 'Previous Photo' : 'Foto Sebelumnya'}
               className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/80 hover:bg-white text-forest-950 flex items-center justify-center shadow-lg backdrop-blur-md transition-all duration-300 hover:scale-110 active:scale-95 z-10"
             >
               <ChevronLeft className="w-6 h-6 -ml-0.5" />
             </button>
             <button
               onClick={handleNext}
-              aria-label="Foto Selanjutnya"
+              aria-label={isEn ? 'Next Photo' : 'Foto Selanjutnya'}
               className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/80 hover:bg-white text-forest-950 flex items-center justify-center shadow-lg backdrop-blur-md transition-all duration-300 hover:scale-110 active:scale-95 z-10"
             >
               <ChevronRight className="w-6 h-6 -mr-0.5" />
@@ -171,7 +176,7 @@ export default function GalleryCarousel({
               <button
                 key={idx}
                 onClick={() => setCurrentIndex(idx)}
-                aria-label={`Lihat Foto ${idx + 1}`}
+                aria-label={isEn ? `View Photo ${idx + 1}` : `Lihat Foto ${idx + 1}`}
                 className={`transition-all duration-300 rounded-full ${
                   idx === currentIndex
                     ? 'w-6 h-2 bg-gold-400'
@@ -197,7 +202,7 @@ export default function GalleryCarousel({
             onClick={() => setLightboxOpen(false)}
             role="dialog"
             aria-modal="true"
-            aria-label="Tampilan Layar Penuh Galeri"
+            aria-label={isEn ? 'Fullscreen Gallery View' : 'Tampilan Layar Penuh Galeri'}
           >
             {/* Tombol Tutup (X) Layar Penuh */}
             <button
@@ -206,12 +211,14 @@ export default function GalleryCarousel({
                 e.stopPropagation();
                 setLightboxOpen(false);
               }}
-              aria-label="Tutup Layar Penuh"
-              title="Tutup (ESC)"
+              aria-label={isEn ? 'Close Fullscreen' : 'Tutup Layar Penuh'}
+              title={isEn ? 'Close (ESC)' : 'Tutup (ESC)'}
               className="absolute top-4 right-4 sm:top-6 sm:right-6 z-50 flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-stone-900/80 hover:bg-forest-900 border border-white/30 text-white shadow-2xl backdrop-blur-md transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer group"
             >
               <X className="w-5 h-5 sm:w-6 sm:h-6 text-white group-hover:rotate-90 transition-transform duration-200" />
-              <span className="text-xs sm:text-sm font-semibold tracking-wide pr-1">Tutup</span>
+              <span className="text-xs sm:text-sm font-semibold tracking-wide pr-1">
+                {isEn ? 'Close' : 'Tutup'}
+              </span>
             </button>
 
             {/* Lightbox Prev & Next */}
@@ -223,7 +230,7 @@ export default function GalleryCarousel({
                     e.stopPropagation();
                     handlePrev();
                   }}
-                  aria-label="Foto Sebelumnya"
+                  aria-label={isEn ? 'Previous Photo' : 'Foto Sebelumnya'}
                   className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-40 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-stone-900/70 hover:bg-forest-900/90 border border-white/20 text-white flex items-center justify-center backdrop-blur-md transition-all duration-200 hover:scale-110 active:scale-95 shadow-xl cursor-pointer"
                 >
                   <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 -ml-0.5" />
@@ -234,7 +241,7 @@ export default function GalleryCarousel({
                     e.stopPropagation();
                     handleNext();
                   }}
-                  aria-label="Foto Selanjutnya"
+                  aria-label={isEn ? 'Next Photo' : 'Foto Selanjutnya'}
                   className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-40 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-stone-900/70 hover:bg-forest-900/90 border border-white/20 text-white flex items-center justify-center backdrop-blur-md transition-all duration-200 hover:scale-110 active:scale-95 shadow-xl cursor-pointer"
                 >
                   <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 -mr-0.5" />
@@ -251,7 +258,7 @@ export default function GalleryCarousel({
                 <ImageWithFallback
                   key={`lightbox-${images[currentIndex]}`}
                   src={images[currentIndex]}
-                  alt={`${title} - Layar Penuh ${currentIndex + 1}`}
+                  alt={`${effectiveTitle} - ${isEn ? 'Fullscreen' : 'Layar Penuh'} ${currentIndex + 1}`}
                   className="max-h-[78vh] max-w-full w-auto object-contain rounded-2xl shadow-2xl"
                 />
               </div>
@@ -259,7 +266,9 @@ export default function GalleryCarousel({
               {/* Bottom Caption & Counter Indicator */}
               <div className="mt-3.5 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-center px-4">
                 <span className="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-stone-200 text-xs font-medium border border-white/15">
-                  Foto {currentIndex + 1} dari {total}
+                  {isEn
+                    ? `Photo ${currentIndex + 1} of ${total}`
+                    : `Foto ${currentIndex + 1} dari ${total}`}
                 </span>
                 {caption && (
                   <p className="text-xs text-stone-300 font-light max-w-xl truncate sm:whitespace-normal">

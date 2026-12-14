@@ -5,7 +5,7 @@
  * Written in clear, simple, everyday English with proper grammar.
  */
 
-import { formatWaNumber } from './villageData';
+import { formatWaNumber } from './villageData.js';
 export { formatWaNumber };
 
 // ==========================================

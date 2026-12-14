@@ -1,17 +1,14 @@
 import React, { useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { 
   ArrowLeft, 
   Clock, 
-  MapPin, 
   Share2, 
-  MessageCircle, 
-  Sparkles,
   ChevronRight,
   Compass,
   ArrowRight
 } from 'lucide-react';
-import { destinations, siteConfig } from '../data/villageData';
+import { useLanguage } from '../context/LanguageContext';
 import FullTextBlock from './ContentBlocks/FullTextBlock';
 import SplitBlock from './ContentBlocks/SplitBlock';
 import GalleryCarousel from './ContentBlocks/GalleryCarousel';
@@ -22,12 +19,14 @@ import LegendBlock from './ContentBlocks/LegendBlock';
 import WaterSeasonsBlock from './ContentBlocks/WaterSeasonsBlock';
 import WhatsAppButton from './WhatsAppButton';
 import ImageWithFallback from './ContentBlocks/ImageWithFallback';
+import LanguageSwitcher from './LanguageSwitcher';
 
 export default function DestinationDetail() {
   const { slug } = useParams();
-  const navigate = useNavigate();
+  const { isEn, data } = useLanguage();
+  const { destinations } = data;
 
-  // Cari destinasi berdasarkan slug  
+  // Cari destinasi berdasarkan slug
   const destination = destinations.find((d) => d.slug === slug);
 
   // Scroll to top saat route berubah
@@ -41,16 +40,20 @@ export default function DestinationDetail() {
         <div className="w-16 h-16 rounded-full bg-forest-900 text-gold-400 flex items-center justify-center mb-4">
           <Compass className="w-8 h-8" />
         </div>
-        <h1 className="font-serif text-3xl font-bold text-forest-950 mb-2">Destinasi Tidak Ditemukan</h1>
+        <h1 className="font-serif text-3xl font-bold text-forest-950 mb-2">
+          {isEn ? 'Destination Not Found' : 'Destinasi Tidak Ditemukan'}
+        </h1>
         <p className="text-stone-600 text-sm max-w-md mb-6">
-          Maaf, halaman destinasi yang Anda tuju belum terdaftar atau tautan telah diperbarui.
+          {isEn
+            ? 'Sorry, the destination page you are looking for is not available or the link has changed.'
+            : 'Maaf, halaman destinasi yang Anda tuju belum terdaftar atau tautan telah diperbarui.'}
         </p>
         <Link
           to="/"
           className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-forest-900 text-white font-semibold text-sm hover:bg-forest-800 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Kembali ke Beranda</span>
+          <span>{isEn ? 'Back to Home' : 'Kembali ke Beranda'}</span>
         </Link>
       </div>
     );
@@ -65,13 +68,17 @@ export default function DestinationDetail() {
   const handleShare = () => {
     if (navigator.share) {
       navigator.share({
-        title: `${destination.name} - Desa Wisata Sangkuliman`,
+        title: `${destination.name} - ${isEn ? 'Sangkuliman Tourism Village' : 'Desa Wisata Sangkuliman'}`,
         text: destination.tagline,
         url: window.location.href,
       }).catch(() => {});
     } else {
       navigator.clipboard.writeText(window.location.href);
-      alert('Tautan destinasi berhasil disalin ke clipboard!');
+      alert(
+        isEn
+          ? 'Destination link copied to clipboard!'
+          : 'Tautan destinasi berhasil disalin ke clipboard!'
+      );
     }
   };
 
@@ -79,26 +86,27 @@ export default function DestinationDetail() {
     <article className="min-h-screen bg-[#FBF9F5] text-stone-800 selection:bg-forest-900 selection:text-white">
       
       {/* 1. TOP BAR / BREADCRUMB NAVIGATION */}
-      <nav className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+      <nav className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm min-w-0">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 font-semibold text-forest-900 hover:text-gold-600 transition-colors group"
+            className="inline-flex items-center gap-1.5 font-semibold text-forest-900 hover:text-gold-600 transition-colors group shrink-0"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-            <span className="hidden sm:inline">Kembali ke Beranda</span>
-            <span className="sm:hidden">Beranda</span>
+            <span className="hidden sm:inline">{isEn ? 'Back to Home' : 'Kembali ke Beranda'}</span>
+            <span className="sm:hidden">{isEn ? 'Home' : 'Beranda'}</span>
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
-          <span className="text-stone-500 font-light truncate max-w-[160px] sm:max-w-xs">
+          <ChevronRight className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+          <span className="text-stone-500 font-light truncate max-w-[120px] sm:max-w-xs">
             {destination.name}
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
+          <LanguageSwitcher variant="light" />
           <button
             onClick={handleShare}
-            aria-label="Bagikan Halaman Destinasi"
+            aria-label={isEn ? 'Share Destination Page' : 'Bagikan Halaman Destinasi'}
             className="p-2 rounded-full hover:bg-stone-100 text-stone-600 transition-colors"
           >
             <Share2 className="w-4 h-4" />
@@ -106,7 +114,7 @@ export default function DestinationDetail() {
           <WhatsAppButton
             destinationName={destination.name}
             variant="compact"
-            label="Tanya WA"
+            label={isEn ? 'Ask WA' : 'Tanya WA'}
             showIcon={true}
           />
         </div>
@@ -155,7 +163,9 @@ export default function DestinationDetail() {
               {destination.bestTime && (
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-stone-200 text-xs font-medium backdrop-blur-md border border-white/20">
                   <Clock className="w-3.5 h-3.5 text-gold-300" />
-                  <span>Waktu Terbaik: {destination.bestTime}</span>
+                  <span>
+                    {isEn ? `Best Time: ${destination.bestTime}` : `Waktu Terbaik: ${destination.bestTime}`}
+                  </span>
                 </div>
               )}
             </div>
@@ -219,7 +229,10 @@ export default function DestinationDetail() {
                   key={idx}
                   images={block.images}
                   caption={block.caption}
-                  title={block.title || `Galeri Foto ${destination.name}`}
+                  title={
+                    block.title ||
+                    (isEn ? `${destination.name} Photo Gallery` : `Galeri Foto ${destination.name}`)
+                  }
                   photoFit={block.photoFit}
                   photoPosition={block.photoPosition}
                   photoZoom={block.photoZoom}
@@ -277,20 +290,24 @@ export default function DestinationDetail() {
           <div className="bg-gradient-to-r from-forest-950 via-forest-900 to-forest-950 rounded-3xl p-8 sm:p-12 text-white shadow-2xl border border-forest-800 text-center relative overflow-hidden">
             <div className="relative z-10 max-w-xl mx-auto space-y-4">
               <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-gold-300 block">
-                INFORMASI & KONSULTASI RESMI
+                {isEn ? 'OFFICIAL INFO & PLANNING' : 'INFORMASI & KONSULTASI RESMI'}
               </span>
               <h3 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold">
-                Ingin Mengunjungi {destination.name}?
+                {isEn
+                  ? `Want to Visit ${destination.name}?`
+                  : `Ingin Mengunjungi ${destination.name}?`}
               </h3>
               <p className="text-stone-300 text-xs sm:text-sm font-light leading-relaxed">
-                Hubungi pengurus Kelompok Sadar Wisata (Pokdarwis BMT) Desa Wisata Sangkuliman untuk informasi transportasi perahu, panduan pemandu lokal, dan waktu terbaik berkunjung.
+                {isEn
+                  ? 'Contact the Pokdarwis BMT team at Sangkuliman Tourism Village for boat rides, local guides, and the best times to visit.'
+                  : 'Hubungi pengurus Kelompok Sadar Wisata (Pokdarwis BMT) Desa Wisata Sangkuliman untuk informasi transportasi perahu, panduan pemandu lokal, dan waktu terbaik berkunjung.'}
               </p>
               
               <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <WhatsAppButton
                   destinationName={destination.name}
                   variant="gold"
-                  label="Informasi Lebih Lanjut via WhatsApp"
+                  label={isEn ? 'More Info via WhatsApp' : 'Informasi Lebih Lanjut via WhatsApp'}
                   className="w-full sm:w-auto"
                 />
                 <Link
@@ -298,12 +315,14 @@ export default function DestinationDetail() {
                   className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm border border-white/20 transition-colors w-full sm:w-auto justify-center"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  <span>Jelajahi Spot Lain</span>
+                  <span>{isEn ? 'Explore Other Spots' : 'Jelajahi Spot Lain'}</span>
                 </Link>
               </div>
 
               <p className="text-[11px] text-stone-400 font-light mt-3">
-                Dikelola oleh Pokdarwis Bertata Menata Tertata (BMT) • Desa Ekowisata Sangkuliman
+                {isEn
+                  ? 'Managed by Pokdarwis Bertata Menata Tertata (BMT) • Sangkuliman Eco-Tourism Village'
+                  : 'Dikelola oleh Pokdarwis Bertata Menata Tertata (BMT) • Desa Ekowisata Sangkuliman'}
               </p>
             </div>
           </div>
@@ -315,17 +334,17 @@ export default function DestinationDetail() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
               <div>
                 <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-gold-600 block mb-1">
-                  EKSPLORASI BERIKUTNYA
+                  {isEn ? 'EXPLORE MORE' : 'EKSPLORASI BERIKUTNYA'}
                 </span>
                 <h3 className="font-serif text-2xl sm:text-3xl font-bold text-forest-950">
-                  Destinasi Lainnya di Sangkuliman
+                  {isEn ? 'More Destinations in Sangkuliman' : 'Destinasi Lainnya di Sangkuliman'}
                 </h3>
               </div>
               <Link
                 to="/"
                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-forest-900 hover:text-gold-600 transition-colors group"
               >
-                <span>Lihat Semua Destinasi</span>
+                <span>{isEn ? 'See All Destinations' : 'Lihat Semua Destinasi'}</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </div>
@@ -365,7 +384,7 @@ export default function DestinationDetail() {
                   </div>
 
                   <div className="px-5 pb-5 pt-1 flex items-center justify-between border-t border-stone-100 text-xs text-forest-900 font-semibold">
-                    <span>Baca Selengkapnya</span>
+                    <span>{isEn ? 'Read More' : 'Baca Selengkapnya'}</span>
                     <span className="text-gold-600 group-hover:translate-x-1 transition-transform">
                       →
                     </span>

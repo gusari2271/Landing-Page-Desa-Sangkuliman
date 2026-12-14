@@ -1,13 +1,24 @@
 import React from 'react';
 import { Waves, Droplets, Sun, CheckCircle2 } from 'lucide-react';
-import { waterSeasons } from '../../data/villageData';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function WaterSeasonsBlock({
-  title = "Tiga Fase Perubahan Air Danau Semayang",
-  subtitle = "Kelompok Sadar Wisata BMT membagi siklus alam danau menjadi tiga fase utama:",
+  title,
+  subtitle,
   className = "",
 }) {
+  const { isEn, data } = useLanguage();
+  const { waterSeasons } = data;
   const icons = [Waves, Droplets, Sun];
+
+  const effectiveTitle =
+    title ||
+    (isEn ? 'Three Water Seasons of Semayang Lake' : 'Tiga Fase Perubahan Air Danau Semayang');
+  const effectiveSubtitle =
+    subtitle ||
+    (isEn
+      ? 'Pokdarwis BMT divides the natural lake water cycle into three main stages:'
+      : 'Kelompok Sadar Wisata BMT membagi siklus alam danau menjadi tiga fase utama:');
 
   return (
     <div className={`max-w-5xl mx-auto py-8 sm:py-12 px-4 sm:px-6 lg:px-8 ${className}`}>
@@ -15,14 +26,14 @@ export default function WaterSeasonsBlock({
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto mb-8">
         <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-gold-600 block mb-1">
-          SIKLUS ALAM DANAU
+          {isEn ? 'NATURAL LAKE CYCLE' : 'SIKLUS ALAM DANAU'}
         </span>
         <h3 className="font-serif text-2xl sm:text-3xl font-bold text-forest-950">
-          {title}
+          {effectiveTitle}
         </h3>
-        {subtitle && (
+        {effectiveSubtitle && (
           <p className="text-xs sm:text-sm text-stone-600 font-light mt-1.5">
-            {subtitle}
+            {effectiveSubtitle}
           </p>
         )}
       </div>
@@ -42,7 +53,7 @@ export default function WaterSeasonsBlock({
                     <Icon className="w-5 h-5" />
                   </div>
                   <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-gold-100 text-forest-950">
-                    Fase {idx + 1}
+                    {isEn ? `Phase ${idx + 1}` : `Fase ${idx + 1}`}
                   </span>
                 </div>
 
@@ -69,7 +80,9 @@ export default function WaterSeasonsBlock({
               </div>
 
               <div className="pt-3 border-t border-stone-100 text-[11px] text-forest-900 font-medium">
-                <span className="text-stone-400 block font-light">Aktivitas Utama:</span>
+                <span className="text-stone-400 block font-light">
+                  {isEn ? 'Top Activities:' : 'Aktivitas Utama:'}
+                </span>
                 <span>{season.bestActivity}</span>
               </div>
             </div>

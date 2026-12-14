@@ -14,7 +14,7 @@ import {
   ArrowRight,
   Clock
 } from 'lucide-react';
-import { homestays } from '../data/villageData';
+import { useLanguage } from '../context/LanguageContext';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import WhatsAppButton from './WhatsAppButton';
@@ -24,12 +24,29 @@ import GalleryCarousel from './ContentBlocks/GalleryCarousel';
 
 export default function HomestayDetailPage({ onOpenSearch }) {
   const { slug } = useParams();
+  const { isEn, data } = useLanguage();
+  const { homestays } = data;
 
   const homestay = homestays.list.find((h) => h.slug === slug);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [slug]);
+
+  const formatRooms = (n) => {
+    if (!isEn) return `${n} Kamar`;
+    return n === 1 ? '1 Room' : `${n} Rooms`;
+  };
+
+  const formatBedrooms = (n) => {
+    if (!isEn) return `${n} kamar tidur`;
+    return n === 1 ? '1 bedroom' : `${n} bedrooms`;
+  };
+
+  const formatToilets = (n) => {
+    if (!isEn) return `${n} Toilet`;
+    return n === 1 ? '1 Toilet' : `${n} Toilets`;
+  };
 
   if (!homestay) {
     return (
@@ -38,17 +55,19 @@ export default function HomestayDetailPage({ onOpenSearch }) {
           <Home className="w-8 h-8" />
         </div>
         <h1 className="font-serif text-3xl font-bold text-forest-950 mb-2">
-          Homestay Tidak Ditemukan
+          {isEn ? 'Homestay Not Found' : 'Homestay Tidak Ditemukan'}
         </h1>
         <p className="text-stone-600 text-sm max-w-md mb-6">
-          Maaf, halaman homestay yang Anda tuju belum terdaftar atau tautan telah diperbarui.
+          {isEn
+            ? 'Sorry, the homestay page you are looking for is not available or the link has changed.'
+            : 'Maaf, halaman homestay yang Anda tuju belum terdaftar atau tautan telah diperbarui.'}
         </p>
         <Link
           to="/homestay"
           className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-forest-900 text-white font-semibold text-sm hover:bg-forest-800 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Kembali ke Daftar Homestay</span>
+          <span>{isEn ? 'Back to Homestay List' : 'Kembali ke Daftar Homestay'}</span>
         </Link>
       </div>
     );
@@ -71,7 +90,11 @@ export default function HomestayDetailPage({ onOpenSearch }) {
         <div className="absolute inset-0 z-0">
           <ImageWithFallback
             src={coverPhoto}
-            alt={`Tampak depan ${homestay.name} di Desa Wisata Sangkuliman`}
+            alt={
+              isEn
+                ? `Front view of ${homestay.name} in Sangkuliman Tourism Village`
+                : `Tampak depan ${homestay.name} di Desa Wisata Sangkuliman`
+            }
             priority={true}
             className="w-full h-full object-cover object-center opacity-50"
           />
@@ -82,11 +105,11 @@ export default function HomestayDetailPage({ onOpenSearch }) {
           {/* Breadcrumb Navigation */}
           <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-stone-300">
             <Link to="/" className="hover:text-gold-300 transition-colors">
-              Beranda
+              {isEn ? 'Home' : 'Beranda'}
             </Link>
             <span>/</span>
             <Link to="/homestay" className="hover:text-gold-300 transition-colors">
-              Homestay Warga
+              {isEn ? 'Local Homestays' : 'Homestay Warga'}
             </Link>
             <span>/</span>
             <span className="text-gold-300 font-semibold">{homestay.name}</span>
@@ -97,11 +120,13 @@ export default function HomestayDetailPage({ onOpenSearch }) {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gold-500/20 backdrop-blur-md border border-gold-400/30 text-gold-300 text-xs font-bold uppercase tracking-wider">
                   <Leaf className="w-3.5 h-3.5" />
-                  <span>Identitas: {homestay.fruitName}</span>
+                  <span>{isEn ? `Fruit Name: ${homestay.fruitName}` : `Identitas: ${homestay.fruitName}`}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-stone-200 text-xs font-medium">
                   <MapPin className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Pemukiman Terpadu Desa Sangkuliman</span>
+                  <span>
+                    {isEn ? 'Sangkuliman Planned Village' : 'Pemukiman Terpadu Desa Sangkuliman'}
+                  </span>
                 </span>
               </div>
 
@@ -110,19 +135,31 @@ export default function HomestayDetailPage({ onOpenSearch }) {
               </h1>
 
               <p className="text-stone-200 text-sm sm:text-base font-light max-w-2xl leading-relaxed">
-                Rumah singgah warga di Desa Wisata Sangkuliman berukuran{' '}
-                <strong className="text-white font-semibold">{homestay.size}</strong> (
-                {homestay.floorsLabel.toLowerCase()}) dengan{' '}
-                <strong className="text-white font-semibold">{homestay.rooms} kamar tidur</strong>{' '}
-                dan <strong className="text-white font-semibold">{homestay.toilets} buah toilet</strong>.
+                {isEn ? (
+                  <>
+                    A welcoming local family home in Sangkuliman Tourism Village measuring{' '}
+                    <strong className="text-white font-semibold">{homestay.size}</strong> (
+                    {homestay.floorsLabel.toLowerCase()}) with{' '}
+                    <strong className="text-white font-semibold">{formatBedrooms(homestay.rooms)}</strong>{' '}
+                    and <strong className="text-white font-semibold">{homestay.toilets} toilets</strong>.
+                  </>
+                ) : (
+                  <>
+                    Rumah singgah warga di Desa Wisata Sangkuliman berukuran{' '}
+                    <strong className="text-white font-semibold">{homestay.size}</strong> (
+                    {homestay.floorsLabel.toLowerCase()}) dengan{' '}
+                    <strong className="text-white font-semibold">{homestay.rooms} kamar tidur</strong>{' '}
+                    dan <strong className="text-white font-semibold">{homestay.toilets} buah toilet</strong>.
+                  </>
+                )}
               </p>
             </div>
 
             <div className="lg:col-span-4 flex lg:justify-end">
               <WhatsAppButton
                 destinationName={homestay.name}
-                label="Tanyakan Homestay Ini"
-                sublabel="Konfirmasi via WhatsApp Pokdarwis BMT"
+                label={isEn ? 'Ask About This Homestay' : 'Tanyakan Homestay Ini'}
+                sublabel={isEn ? 'Confirm via Pokdarwis BMT WhatsApp' : 'Konfirmasi via WhatsApp Pokdarwis BMT'}
                 variant="gold"
               />
             </div>
@@ -139,7 +176,9 @@ export default function HomestayDetailPage({ onOpenSearch }) {
               <Ruler className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-xs text-stone-500 block">Ukuran Rumah</span>
+              <span className="text-xs text-stone-500 block">
+                {isEn ? 'House Size' : 'Ukuran Rumah'}
+              </span>
               <strong className="font-serif text-lg font-bold text-forest-950">
                 {homestay.size}
               </strong>
@@ -151,9 +190,11 @@ export default function HomestayDetailPage({ onOpenSearch }) {
               <BedDouble className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-xs text-stone-500 block">Kamar Tersedia</span>
+              <span className="text-xs text-stone-500 block">
+                {isEn ? 'Available Rooms' : 'Kamar Tersedia'}
+              </span>
               <strong className="font-serif text-lg font-bold text-forest-950">
-                {homestay.rooms} Kamar
+                {formatRooms(homestay.rooms)}
               </strong>
             </div>
           </div>
@@ -163,7 +204,9 @@ export default function HomestayDetailPage({ onOpenSearch }) {
               <Layers className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-xs text-stone-500 block">Bangunan</span>
+              <span className="text-xs text-stone-500 block">
+                {isEn ? 'Building' : 'Bangunan'}
+              </span>
               <strong className="font-serif text-lg font-bold text-forest-950">
                 {homestay.floorsLabel}
               </strong>
@@ -175,9 +218,11 @@ export default function HomestayDetailPage({ onOpenSearch }) {
               <Bath className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-xs text-stone-500 block">Fasilitas Sanitasi</span>
+              <span className="text-xs text-stone-500 block">
+                {isEn ? 'Bathrooms' : 'Fasilitas Sanitasi'}
+              </span>
               <strong className="font-serif text-lg font-bold text-forest-950">
-                {homestay.toilets} Buah Toilet
+                {isEn ? formatToilets(homestay.toilets) : `${homestay.toilets} Buah Toilet`}
               </strong>
             </div>
           </div>
@@ -187,26 +232,33 @@ export default function HomestayDetailPage({ onOpenSearch }) {
         <SplitBlock
           imagePosition="left"
           images={homestay.photos}
-          title={`Profil ${homestay.name}`}
+          title={isEn ? `About ${homestay.name}` : `Profil ${homestay.name}`}
           text={
             homestay.description
               ? homestay.description
+              : isEn
+              ? `${homestay.name} is one of 13 welcoming local homes in Sangkuliman Tourism Village. The house is ${homestay.width} meters wide and ${homestay.length} meters long (${homestay.floorsLabel.toLowerCase()}), offering ${formatBedrooms(homestay.rooms)} for guests and ${homestay.toilets} toilets.`
               : `${homestay.name} merupakan salah satu dari 13 rumah warga di Desa Wisata Sangkuliman yang siap menjadi tempat singgah pengunjung. Rumah ini memiliki dimensi bangunan lebar ${homestay.width} meter dan panjang ${homestay.length} meter (${homestay.floorsLabel.toLowerCase()}), menyediakan ${homestay.rooms} kamar tidur tamu serta dilengkapi ${homestay.toilets} buah toilet.`
           }
-          caption={`Dokumentasi tampak rumah ${homestay.name} di Desa Wisata Sangkuliman.`}
+          caption={
+            isEn
+              ? `Photo of ${homestay.name} in Sangkuliman Tourism Village.`
+              : `Dokumentasi tampak rumah ${homestay.name} di Desa Wisata Sangkuliman.`
+          }
         />
 
-        {/* Placeholder Narasi Khusus Rumah bila description masih null (// TODO: ISI DATA) */}
+        {/* Placeholder Narasi Khusus Rumah bila description masih null */}
         {!homestay.description && (
           <section className="bg-white rounded-3xl p-6 sm:p-8 border border-dashed border-stone-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
                 <Clock className="w-3.5 h-3.5" />
-                <span>Deskripsi segera hadir</span>
+                <span>{isEn ? 'More details coming soon' : 'Deskripsi segera hadir'}</span>
               </span>
               <p className="text-xs sm:text-sm text-stone-600 pt-1">
-                {/* TODO: ISI DATA narasi khusus profil pemilik rumah dan cerita unik homestay ini di src/data/villageData.js */}
-                Cerita khusus mengenai tuan rumah dan suasana unik di {homestay.name} akan segera dilengkapi oleh tim dokumentasi Pokdarwis BMT.
+                {isEn
+                  ? `A special story about the host family and unique atmosphere of ${homestay.name} will be added soon by the Pokdarwis BMT team.`
+                  : `Cerita khusus mengenai tuan rumah dan suasana unik di ${homestay.name} akan segera dilengkapi oleh tim dokumentasi Pokdarwis BMT.`}
               </p>
             </div>
           </section>
@@ -216,12 +268,16 @@ export default function HomestayDetailPage({ onOpenSearch }) {
         {homestay.photos && homestay.photos.length > 1 && (
           <section className="space-y-4">
             <h2 className="font-serif text-2xl font-bold text-forest-950">
-              Galeri Foto {homestay.name}
+              {isEn ? `${homestay.name} Photo Gallery` : `Galeri Foto ${homestay.name}`}
             </h2>
             <GalleryCarousel
               images={homestay.photos}
-              title={`Dokumentasi ${homestay.name}`}
-              caption={`Sudut tampak bangunan ${homestay.name}.`}
+              title={isEn ? `${homestay.name} Photos` : `Dokumentasi ${homestay.name}`}
+              caption={
+                isEn
+                  ? `Views of ${homestay.name}.`
+                  : `Sudut tampak bangunan ${homestay.name}.`
+              }
             />
           </section>
         )}
@@ -232,10 +288,10 @@ export default function HomestayDetailPage({ onOpenSearch }) {
           <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 shadow-card border border-stone-200/80 space-y-5">
             <div className="space-y-1">
               <span className="text-xs font-bold uppercase tracking-widest text-gold-600 block">
-                TARIF MENGINAP & KONSUMSI
+                {isEn ? 'STAY & MEAL RATES' : 'TARIF MENGINAP & KONSUMSI'}
               </span>
               <h2 className="font-serif text-2xl font-bold text-forest-950">
-                Daftar Tarif Resmi Homestay Warga
+                {isEn ? 'Official Local Homestay Rates' : 'Daftar Tarif Resmi Homestay Warga'}
               </h2>
             </div>
 
@@ -266,10 +322,10 @@ export default function HomestayDetailPage({ onOpenSearch }) {
           <div className="lg:col-span-5 bg-forest-950 text-white rounded-3xl p-6 sm:p-8 shadow-card border border-forest-800 flex flex-col justify-between space-y-6">
             <div className="space-y-4">
               <span className="text-xs font-bold uppercase tracking-widest text-gold-300 block">
-                STANDAR KENYAMANAN WARGA
+                {isEn ? 'HOME COMFORT STANDARDS' : 'STANDAR KENYAMANAN WARGA'}
               </span>
               <h2 className="font-serif text-2xl font-bold text-white">
-                Fasilitas Umum Homestay
+                {isEn ? 'General Homestay Facilities' : 'Fasilitas Umum Homestay'}
               </h2>
               <ul className="space-y-2.5 text-xs sm:text-sm text-stone-200">
                 {homestays.summary.generalFacilities.map((fac, idx) => (
@@ -283,11 +339,19 @@ export default function HomestayDetailPage({ onOpenSearch }) {
 
             <div className="pt-4 border-t border-forest-800 space-y-3">
               <p className="text-xs text-stone-300 font-light">
-                Ingin menanyakan ketersediaan kamar di <strong className="text-gold-300">{homestay.name}</strong>?
+                {isEn ? (
+                  <>
+                    Want to check room availability at <strong className="text-gold-300">{homestay.name}</strong>?
+                  </>
+                ) : (
+                  <>
+                    Ingin menanyakan ketersediaan kamar di <strong className="text-gold-300">{homestay.name}</strong>?
+                  </>
+                )}
               </p>
               <WhatsAppButton
                 destinationName={homestay.name}
-                label={`Tanyakan ${homestay.name}`}
+                label={isEn ? `Ask About ${homestay.name}` : `Tanyakan ${homestay.name}`}
                 variant="gold"
                 className="w-full"
               />
@@ -299,19 +363,25 @@ export default function HomestayDetailPage({ onOpenSearch }) {
         <section className="space-y-4">
           <div className="space-y-1">
             <span className="text-xs font-bold uppercase tracking-widest text-gold-600 block">
-              GAMBARAN FASILITAS DALAM RUMAH
+              {isEn ? 'INSIDE FACILITIES OVERVIEW' : 'GAMBARAN FASILITAS DALAM RUMAH'}
             </span>
             <h2 className="font-serif text-2xl font-bold text-forest-950">
-              Suasana Interior Rumah Homestay Warga
+              {isEn ? 'Inside Our Local Family Homestays' : 'Suasana Interior Rumah Homestay Warga'}
             </h2>
             <p className="text-xs sm:text-sm text-stone-600">
-              Contoh dokumentasi ruang tamu/lesehan, ruang makan, dapur, dan 2 fasilitas toilet pada rumah homestay warga Desa Wisata Sangkuliman.
+              {isEn
+                ? 'Sample photos of the living room / floor-mat space, dining area, kitchen, and 2 toilets inside local homestays in Sangkuliman.'
+                : 'Contoh dokumentasi ruang tamu/lesehan, ruang makan, dapur, dan 2 fasilitas toilet pada rumah homestay warga Desa Wisata Sangkuliman.'}
             </p>
           </div>
           <GalleryCarousel
             images={homestays.interiorPhotos.map((p) => p.src)}
-            title="Suasana Interior Homestay Warga Sangkuliman"
-            caption="Dokumentasi fasilitas umum ruang tamu, akses kamar, ruang makan, dan 2 pintu toilet di rumah warga."
+            title={isEn ? 'Sangkuliman Local Homestay Interiors' : 'Suasana Interior Homestay Warga Sangkuliman'}
+            caption={
+              isEn
+                ? 'Photos of the living room, bedroom access, dining area, and 2 toilets inside local family homes.'
+                : 'Dokumentasi fasilitas umum ruang tamu, akses kamar, ruang makan, dan 2 pintu toilet di rumah warga.'
+            }
           />
         </section>
 
@@ -320,17 +390,17 @@ export default function HomestayDetailPage({ onOpenSearch }) {
           <div className="flex items-center justify-between gap-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-gold-600 block">
-                PILIHAN RUMAH SINGGAH LAINNYA
+                {isEn ? 'OTHER STAY OPTIONS' : 'PILIHAN RUMAH SINGGAH LAINNYA'}
               </span>
               <h2 id="homestay-lainnya-heading" className="font-serif text-2xl sm:text-3xl font-bold text-forest-950">
-                Homestay Lainnya di Desa Sangkuliman
+                {isEn ? 'Other Homestays in Sangkuliman' : 'Homestay Lainnya di Desa Sangkuliman'}
               </h2>
             </div>
             <Link
               to="/homestay"
               className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-forest-900 hover:text-gold-600 transition-colors"
             >
-              <span>Lihat Semua 13 Homestay</span>
+              <span>{isEn ? 'See All 13 Homestays' : 'Lihat Semua 13 Homestay'}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -350,7 +420,7 @@ export default function HomestayDetailPage({ onOpenSearch }) {
                   />
                   <div className="absolute top-3 left-3">
                     <span className="px-2.5 py-1 rounded-full bg-forest-950/85 text-gold-300 text-[10px] font-bold">
-                      {other.rooms} Kamar • {other.size}
+                      {formatRooms(other.rooms)} • {other.size}
                     </span>
                   </div>
                 </div>
@@ -360,11 +430,13 @@ export default function HomestayDetailPage({ onOpenSearch }) {
                       {other.name}
                     </h3>
                     <p className="text-xs text-stone-500 mt-1">
-                      Ukuran {other.size} • {other.floorsLabel} • {other.toilets} Toilet
+                      {isEn
+                        ? `Size ${other.size} • ${other.floorsLabel} • ${formatToilets(other.toilets)}`
+                        : `Ukuran ${other.size} • ${other.floorsLabel} • ${other.toilets} Toilet`}
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-forest-900 group-hover:translate-x-1 transition-transform">
-                    <span>Lihat Detail</span>
+                    <span>{isEn ? 'View Details' : 'Lihat Detail'}</span>
                     <ArrowRight className="w-3.5 h-3.5 text-gold-600" />
                   </span>
                 </div>

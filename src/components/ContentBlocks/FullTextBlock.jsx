@@ -1,6 +1,8 @@
 import React from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function FullTextBlock({ title, text, dropCap = false, className = "" }) {
+  const { isEn } = useLanguage();
   if (!text) return null;
 
   // Split into paragraphs if contains newline
@@ -11,7 +13,7 @@ export default function FullTextBlock({ title, text, dropCap = false, className 
       {title && (
         <div className="mb-6 text-center">
           <span className="text-[11px] uppercase font-bold tracking-[0.25em] text-gold-600 block mb-2">
-            NARASI & LATAR BELAKANG
+            {isEn ? 'STORY & BACKGROUND' : 'NARASI & LATAR BELAKANG'}
           </span>
           <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-forest-950 leading-tight">
             {title}

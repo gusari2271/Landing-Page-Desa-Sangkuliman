@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Camera } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function ImageWithFallback({
   src,
-  alt = "Dokumentasi Desa Wisata Sangkuliman",
+  alt,
   className = "",
   containerClassName = "",
   caption = "",
@@ -13,10 +14,14 @@ export default function ImageWithFallback({
   style = {},
   priority = false,
 }) {
+  const { isEn } = useLanguage();
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const imgRef = useRef(null);
+
+  const fallbackAlt =
+    alt || (isEn ? 'Sangkuliman Tourism Village Photo' : 'Dokumentasi Desa Wisata Sangkuliman');
 
   // Reset state saat prop src berubah
   useEffect(() => {
@@ -59,10 +64,10 @@ export default function ImageWithFallback({
               <Camera className="w-6 h-6" />
             </div>
             <p className="font-serif text-sm font-semibold text-gold-200 tracking-wide line-clamp-2">
-              {alt || "Dokumentasi Desa Wisata Sangkuliman"}
+              {fallbackAlt}
             </p>
             <span className="text-[10px] uppercase font-bold tracking-widest text-emerald-300/80 bg-forest-950/60 px-3 py-1 rounded-full mt-2 border border-forest-700">
-              Desa Ekowisata Sangkuliman
+              {isEn ? 'Sangkuliman Eco-Tourism Village' : 'Desa Ekowisata Sangkuliman'}
             </span>
           </div>
         </div>
@@ -76,7 +81,7 @@ export default function ImageWithFallback({
               }
             }}
             src={effectiveSrc}
-            alt={alt}
+            alt={fallbackAlt}
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
             decoding="async"

@@ -1,8 +1,8 @@
 /**
  * Utilitas Form Pertanyaan WhatsApp (InquiryFormModal)
  * - Mengelola perhitungan tanggal & malam secara lokal (tanpa pergeseran zona waktu)
- * - Membaca seluruh data homestay, perahu, rute, dan feri dari villageData.js
- * - Menyusun pesan WhatsApp bergaya surat yang sopan, kondisional, tanpa emoji, dan tanpa harga
+ * - Membaca seluruh data homestay, perahu, rute, dan feri dari villageData / villageDataEn
+ * - Menyusun pesan WhatsApp bergaya surat yang sopan, kondisional, tanpa emoji, dan tanpa harga (ID & EN)
  */
 
 export const SERVICE_OPTIONS = [
@@ -36,14 +36,70 @@ export const BOAT_DEPARTURE_OPTIONS = [
   {
     id: "liang-ulu",
     label: "Dari Desa Liang Ulu",
+    labelEn: "From Liang Ulu Village",
     placeName: "Desa Liang Ulu",
+    placeNameEn: "Liang Ulu Village",
   },
   {
     id: "sangkuliman",
     label: "Dari Desa Wisata Sangkuliman",
+    labelEn: "From Sangkuliman Tourism Village",
     placeName: "Desa Wisata Sangkuliman",
+    placeNameEn: "Sangkuliman Tourism Village",
   },
 ];
+
+const SERVICE_LABELS_EN = {
+  "Homestay": "Homestay",
+  "Transportasi perahu": "Boat transport",
+  "Penyeberangan feri dengan kendaraan": "Vehicle ferry crossing",
+  "Makan dan minum": "Meals & drinks",
+  "Pemandu": "Local guide",
+};
+
+const SLEEP_LABELS_EN = {
+  "Kamar": "Private room",
+  "Ruang tamu/lesehan": "Living room / floor mat",
+  "Keduanya": "Both",
+};
+
+const MEAL_LABELS_EN = {
+  "Sarapan": "Breakfast",
+  "Makan dan minum": "Meals & drinks",
+};
+
+const BOAT_TYPE_LABELS_EN = {
+  [BOAT_TYPES.GUBANG]: "Wooden boat / gubang to the lake",
+  [BOAT_TYPES.CHARTER]: "Lake & River Cruise Package (long boat)",
+};
+
+export function getServiceLabel(service, lang = "id") {
+  if (lang === "en") return SERVICE_LABELS_EN[service] || service;
+  return service;
+}
+
+export function getSleepLabel(option, lang = "id") {
+  if (lang === "en") return SLEEP_LABELS_EN[option] || option;
+  return option;
+}
+
+export function getMealLabel(meal, lang = "id") {
+  if (lang === "en") return MEAL_LABELS_EN[meal] || meal;
+  return meal;
+}
+
+export function getBoatTypeLabel(boatType, lang = "id") {
+  if (lang === "en") return BOAT_TYPE_LABELS_EN[boatType] || boatType;
+  return boatType;
+}
+
+export function getRecommendedLabel(lang = "id") {
+  return lang === "en" ? "Let the village team recommend" : RECOMMENDED_OPTION;
+}
+
+export function getOtherRouteLabel(lang = "id") {
+  return lang === "en" ? "Other route / ask the village team" : OTHER_ROUTE_OPTION;
+}
 
 const DEFAULT_TOPICS = new Set([
   "",
@@ -53,6 +109,11 @@ const DEFAULT_TOPICS = new Set([
   "kontak pengelola pokdarwis bmt",
   "desa wisata sangkuliman",
   "rencana kunjungan wisata",
+  "visit to sangkuliman tourism village",
+  "visit plan to sangkuliman tourism village",
+  "official link hub of sangkuliman tourism village",
+  "contact pokdarwis bmt team",
+  "sangkuliman tourism village",
 ]);
 
 /**
@@ -91,12 +152,12 @@ export function calculateNights(arrivalDate, departureDate) {
 }
 
 /**
- * Memformat YYYY-MM-DD menjadi format tanggal Indonesia: "Minggu, 10 Januari 2027"
+ * Memformat YYYY-MM-DD menjadi format tanggal sesuai bahasa
  */
-export function formatIndonesianDate(dateStr) {
+export function formatIndonesianDate(dateStr, lang = "id") {
   const dateObj = parseLocalDate(dateStr);
   if (!dateObj) return "";
-  return dateObj.toLocaleDateString("id-ID", {
+  return dateObj.toLocaleDateString(lang === "en" ? "en-US" : "id-ID", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -106,13 +167,14 @@ export function formatIndonesianDate(dateStr) {
 
 /**
  * Menentukan salam berdasarkan jam perangkat pengguna
- * 04.00 - 10.59: Selamat pagi
- * 11.00 - 14.59: Selamat siang
- * 15.00 - 17.59: Selamat sore
- * Lainnya: Selamat malam
  */
-export function getTimeGreeting(now = new Date()) {
+export function getTimeGreeting(now = new Date(), lang = "id") {
   const hour = now.getHours();
+  if (lang === "en") {
+    if (hour >= 4 && hour <= 11) return "Good morning";
+    if (hour >= 12 && hour <= 17) return "Good afternoon";
+    return "Good evening";
+  }
   if (hour >= 4 && hour <= 10) return "Selamat pagi";
   if (hour >= 11 && hour <= 14) return "Selamat siang";
   if (hour >= 15 && hour <= 17) return "Selamat sore";
@@ -128,7 +190,6 @@ export function isDefaultTopic(topic = "") {
 
 /**
  * Mencocokkan konteks halaman dengan salah satu homestay di homestays.list
- * (Mencocokkan nama persis terlebih dahulu, lalu urutan nama terpanjang agar tidak salah cocok)
  */
 export function findMatchedHomestay(context = "", homestayList = []) {
   const normalized = (context || "").trim().toLowerCase();
@@ -166,21 +227,27 @@ export function createInitialFormState(context = "", homestayList = []) {
   if (matchedHomestay || lowerCtx.includes("homestay")) {
     selectedServices.push("Homestay");
   } else if (
-    lowerCtx.includes("feri") &&
+    (lowerCtx.includes("feri") || lowerCtx.includes("ferry")) &&
     !lowerCtx.includes("perahu") &&
+    !lowerCtx.includes("boat") &&
     !lowerCtx.includes("susur") &&
-    !lowerCtx.includes("transportasi")
+    !lowerCtx.includes("transport")
   ) {
     selectedServices.push("Penyeberangan feri dengan kendaraan");
   } else if (
-    lowerCtx.includes("transportasi") ||
+    lowerCtx.includes("transport") ||
     lowerCtx.includes("perahu") ||
     lowerCtx.includes("gubang") ||
-    lowerCtx.includes("long boat") ||
-    lowerCtx.includes("susur")
+    lowerCtx.includes("boat") ||
+    lowerCtx.includes("susur") ||
+    lowerCtx.includes("lake tour")
   ) {
     selectedServices.push("Transportasi perahu");
-    if (lowerCtx.includes("long boat") || lowerCtx.includes("paket susur")) {
+    if (
+      lowerCtx.includes("long boat") ||
+      lowerCtx.includes("paket susur") ||
+      lowerCtx.includes("cruise")
+    ) {
       boatTypes = [BOAT_TYPES.CHARTER];
     } else {
       boatTypes = [BOAT_TYPES.GUBANG];
@@ -231,10 +298,221 @@ function ensureEndingPunctuation(text = "") {
   return `${cleaned}.`;
 }
 
-function formatSleepTypeForLetter(sleepType) {
+function formatSleepTypeForLetter(sleepType, lang = "id") {
+  if (lang === "en") {
+    if (sleepType === "Ruang tamu/lesehan") return "living room / floor mat";
+    if (sleepType === "Keduanya") return "both room and living room";
+    return "private room";
+  }
   if (sleepType === "Ruang tamu/lesehan") return "ruang tamu/lesehan";
   if (sleepType === "Keduanya") return "keduanya";
   return "kamar";
+}
+
+function buildEnglishInquiryMessage(formState, options = {}) {
+  const { now = new Date(), boatSizesData = [] } = options;
+  const paragraphs = [];
+
+  const greeting = getTimeGreeting(now, "en");
+  paragraphs.push(`${greeting}, Sangkuliman Tourism Village team.`);
+
+  const cleanName = formState.name.trim();
+  const cleanOrigin = formState.origin.trim();
+  const cleanTopic = (formState.topic || "").trim();
+
+  const introSentences = [
+    `My name is ${cleanName}${cleanOrigin ? ` from ${cleanOrigin}` : ""}.`,
+    "I would like to ask about planning a visit to Sangkuliman Tourism Village.",
+  ];
+  if (cleanTopic && !isDefaultTopic(cleanTopic)) {
+    introSentences.push(
+      `I read about ${stripTrailingPeriod(cleanTopic)} on your website.`
+    );
+  }
+  paragraphs.push(introSentences.join(" "));
+
+  const planSentences = [];
+  const arrivalText = formatIndonesianDate(formState.arrivalDate, "en");
+  const departureText = formatIndonesianDate(formState.departureDate, "en");
+  const diffDays = calculateNights(formState.arrivalDate, formState.departureDate);
+
+  if (arrivalText && departureText && diffDays !== null && diffDays >= 0) {
+    if (diffDays > 0) {
+      const nightWord = diffDays === 1 ? "night" : "nights";
+      planSentences.push(
+        `We plan to arrive on ${arrivalText} and leave on ${departureText} (${diffDays} ${nightWord}).`
+      );
+    } else {
+      planSentences.push(
+        `We plan to visit on ${arrivalText} (day trip).`
+      );
+    }
+  } else if (arrivalText) {
+    planSentences.push(`We plan to arrive on ${arrivalText}.`);
+  }
+
+  const adults = Math.max(1, Number(formState.adults) || 1);
+  const childrenCount = Math.max(0, Number(formState.childrenCount) || 0);
+  if (adults === 1 && childrenCount === 0) {
+    planSentences.push("I will be visiting alone.");
+  } else if (childrenCount === 0) {
+    planSentences.push(
+      `There are ${adults} ${adults === 1 ? "adult" : "adults"} in our group.`
+    );
+  } else {
+    planSentences.push(
+      `There are ${adults} ${adults === 1 ? "adult" : "adults"} and ${childrenCount} ${childrenCount === 1 ? "child" : "children"} in our group.`
+    );
+  }
+
+  const cleanPurpose = stripTrailingPeriod(formState.purpose);
+  if (cleanPurpose) {
+    planSentences.push(`Our visit interests: ${ensureEndingPunctuation(cleanPurpose)}`);
+  }
+
+  if (planSentences.length > 0) {
+    paragraphs.push(planSentences.join(" "));
+  }
+
+  const activeServices = Array.isArray(formState.selectedServices)
+    ? formState.selectedServices
+    : [];
+  const serviceLines = [];
+
+  if (activeServices.includes("Homestay")) {
+    const nightsCount = Math.max(1, Number(formState.homestayNights) || 1);
+    const roomsCount = Math.max(1, Number(formState.homestayRooms) || 1);
+    const sleepLower = formatSleepTypeForLetter(formState.homestaySleepType, "en");
+
+    const parts = [
+      `Homestay for ${nightsCount} ${nightsCount === 1 ? "night" : "nights"}, ${roomsCount} ${roomsCount === 1 ? "room" : "rooms"} (${sleepLower}).`,
+    ];
+
+    const prefs =
+      Array.isArray(formState.homestayPreferences) &&
+      formState.homestayPreferences.length > 0
+        ? formState.homestayPreferences
+        : [RECOMMENDED_OPTION];
+
+    if (prefs.includes(RECOMMENDED_OPTION)) {
+      parts.push("Homestay choice: please recommend one for us.");
+    } else {
+      parts.push(`Homestay choice: ${prefs.join(", ")}.`);
+    }
+
+    if (Array.isArray(formState.homestayMeals) && formState.homestayMeals.length > 0) {
+      const mealsText = formState.homestayMeals
+        .map((m) => getMealLabel(m, "en").toLowerCase())
+        .join(", ");
+      parts.push(`Meals: ${mealsText}.`);
+    }
+
+    const cleanNote = ensureEndingPunctuation(formState.homestayNote);
+    if (cleanNote) {
+      parts.push(`Note: ${cleanNote}`);
+    }
+
+    serviceLines.push(parts.join(" "));
+  }
+
+  if (activeServices.includes("Transportasi perahu")) {
+    const chosenBoatTypes = Array.isArray(formState.boatTypes)
+      ? formState.boatTypes
+      : [];
+    const boatSegments = [];
+
+    if (chosenBoatTypes.includes(BOAT_TYPES.GUBANG)) {
+      const departureObj =
+        BOAT_DEPARTURE_OPTIONS.find((d) => d.id === formState.boatDeparture) ||
+        BOAT_DEPARTURE_OPTIONS[0];
+
+      const selectedSizes =
+        Array.isArray(formState.boatSizes) && formState.boatSizes.length > 0
+          ? formState.boatSizes
+          : [RECOMMENDED_OPTION];
+
+      let sizeDesc = "";
+      if (selectedSizes.includes(RECOMMENDED_OPTION)) {
+        sizeDesc = "please recommend the best size";
+      } else {
+        sizeDesc = selectedSizes
+          .map((sizeId) => {
+            const found = boatSizesData.find((b) => b.id === sizeId);
+            return found ? `${found.length} (fits ${found.capacity})` : sizeId;
+          })
+          .join(", ");
+      }
+
+      const boatCountNum = Math.max(0, Number(formState.boatCount) || 0);
+      const countPart =
+        boatCountNum > 0
+          ? `, ${boatCountNum} ${boatCountNum === 1 ? "boat" : "boats"}`
+          : "";
+      boatSegments.push(
+        `Wooden boat/gubang from ${departureObj.placeNameEn}, size: ${sizeDesc}${countPart}`
+      );
+    }
+
+    if (chosenBoatTypes.includes(BOAT_TYPES.CHARTER)) {
+      const route = (formState.charterRoute || "").trim();
+      if (!route || route === OTHER_ROUTE_OPTION) {
+        boatSegments.push(
+          "Lake & River Cruise Package (other route / please recommend)"
+        );
+      } else {
+        boatSegments.push(`Lake & River Cruise Package: ${route}`);
+      }
+    }
+
+    if (boatSegments.length > 0) {
+      serviceLines.push(`${boatSegments.join(" and ")}.`);
+    } else {
+      serviceLines.push("Boat transport (please recommend the boat type and route).");
+    }
+  }
+
+  if (activeServices.includes("Penyeberangan feri dengan kendaraan")) {
+    const cars = Math.max(0, Number(formState.ferryCars) || 0);
+    const motors = Math.max(0, Number(formState.ferryMotorbikes) || 0);
+    const vehicleParts = [];
+    if (cars > 0) vehicleParts.push(`${cars} ${cars === 1 ? "car" : "cars"}`);
+    if (motors > 0) {
+      vehicleParts.push(`${motors} ${motors === 1 ? "motorbike" : "motorbikes"}`);
+    }
+
+    if (vehicleParts.length > 0) {
+      serviceLines.push(
+        `Liang Ulu to Sangkuliman ferry crossing (round-trip): ${vehicleParts.join(" and ")}.`
+      );
+    }
+  }
+
+  if (activeServices.includes("Makan dan minum")) {
+    serviceLines.push("Meals and drinks during our visit.");
+  }
+
+  if (activeServices.includes("Pemandu")) {
+    serviceLines.push("Local tour guide.");
+  }
+
+  if (serviceLines.length > 0) {
+    const numbered = serviceLines
+      .map((line, idx) => `${idx + 1}. ${line}`)
+      .join("\n");
+    paragraphs.push(`*What we need:*\n${numbered}`);
+  }
+
+  const cleanExtra = ensureEndingPunctuation(formState.additionalMessage);
+  if (cleanExtra) {
+    paragraphs.push(`Additional questions or notes: ${cleanExtra}`);
+  }
+
+  paragraphs.push(
+    "Could you please share availability and cost details? Thank you very much for your help."
+  );
+  paragraphs.push(`Best regards,\n${cleanName}`);
+
+  return paragraphs.join("\n\n");
 }
 
 /**
@@ -242,11 +520,16 @@ function formatSleepTypeForLetter(sleepType) {
  * Tidak mencantumkan harga dan tidak memakai emoji.
  */
 export function buildInquiryWhatsAppMessage(formState, options = {}) {
-  const { now = new Date(), boatSizesData = [] } = options;
+  const { now = new Date(), boatSizesData = [], lang = "id" } = options;
+
+  if (lang === "en") {
+    return buildEnglishInquiryMessage(formState, { now, boatSizesData });
+  }
+
   const paragraphs = [];
 
   // 1. Salam sesuai jam perangkat
-  const greeting = getTimeGreeting(now);
+  const greeting = getTimeGreeting(now, "id");
   paragraphs.push(`${greeting}, Pengelola Desa Wisata Sangkuliman.`);
 
   // 2. Perkenalan (+ topik halaman bila bukan topik default)
@@ -267,8 +550,8 @@ export function buildInquiryWhatsAppMessage(formState, options = {}) {
 
   // 3. Rencana tanggal, jumlah orang, dan tujuan kunjungan
   const planSentences = [];
-  const arrivalText = formatIndonesianDate(formState.arrivalDate);
-  const departureText = formatIndonesianDate(formState.departureDate);
+  const arrivalText = formatIndonesianDate(formState.arrivalDate, "id");
+  const departureText = formatIndonesianDate(formState.departureDate, "id");
   const diffDays = calculateNights(formState.arrivalDate, formState.departureDate);
 
   if (arrivalText && departureText && diffDays !== null && diffDays >= 0) {
@@ -315,7 +598,7 @@ export function buildInquiryWhatsAppMessage(formState, options = {}) {
   if (activeServices.includes("Homestay")) {
     const nightsCount = Math.max(1, Number(formState.homestayNights) || 1);
     const roomsCount = Math.max(1, Number(formState.homestayRooms) || 1);
-    const sleepLower = formatSleepTypeForLetter(formState.homestaySleepType);
+    const sleepLower = formatSleepTypeForLetter(formState.homestaySleepType, "id");
 
     const parts = [
       `Homestay selama ${nightsCount} malam, ${roomsCount} kamar (${sleepLower}).`,
@@ -452,8 +735,12 @@ export function buildInquiryWhatsAppMessage(formState, options = {}) {
 /**
  * Menyusun pesan pembuka singkat untuk tombol "Lewati dan Chat Langsung"
  */
-export function buildSkipWhatsAppMessage(topic = "") {
+export function buildSkipWhatsAppMessage(topic = "", lang = "id") {
   const cleanTopic = stripTrailingPeriod(topic);
+  if (lang === "en") {
+    const topicLabel = cleanTopic || "visiting Sangkuliman Tourism Village";
+    return `Hello, Sangkuliman Tourism Village team. I would like to ask about ${topicLabel}. Thank you.`;
+  }
   const topicLabel = cleanTopic || "rencana kunjungan ke Desa Wisata Sangkuliman";
   return `Halo, Pengelola Desa Wisata Sangkuliman. Saya ingin bertanya tentang ${topicLabel}. Terima kasih.`;
 }

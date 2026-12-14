@@ -27,10 +27,6 @@ export function LanguageProvider({ children }) {
     }
   };
 
-  const toggleLang = () => {
-    setLang(lang === 'id' ? 'en' : 'id');
-  };
-
   useEffect(() => {
     document.documentElement.lang = lang;
     document.title =
@@ -42,6 +38,9 @@ export function LanguageProvider({ children }) {
   const value = useMemo(() => {
     const isEn = lang === 'en';
     const data = isEn ? enData : idData;
+    const toggleLang = () => {
+      setLang(lang === 'id' ? 'en' : 'id');
+    };
     return {
       lang,
       isEn,

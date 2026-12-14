@@ -1,23 +1,25 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X, ArrowUpRight } from 'lucide-react';
-import { destinations, culinaryData, homestays, transportation } from '../data/villageData';
+import { useLanguage } from '../context/LanguageContext';
 import ImageWithFallback from './ContentBlocks/ImageWithFallback';
-
-const categoryFilters = [
-  { id: 'all', label: 'Semua' },
-  { id: 'Destinasi Wisata', label: 'Destinasi' },
-  { id: 'Homestay', label: 'Homestay' },
-  { id: 'Transportasi', label: 'Transportasi' },
-  { id: 'Kuliner', label: 'Kuliner' },
-];
 
 export default function SearchModal({ isOpen, onClose }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
   const navigate = useNavigate();
+  const { isEn, data } = useLanguage();
+  const { destinations, culinaryData, homestays, transportation } = data;
 
   if (!isOpen) return null;
+
+  const categoryFilters = [
+    { id: 'all', label: isEn ? 'All' : 'Semua' },
+    { id: 'Destinasi Wisata', label: isEn ? 'Destinations' : 'Destinasi' },
+    { id: 'Homestay', label: isEn ? 'Homestays' : 'Homestay' },
+    { id: 'Transportasi', label: isEn ? 'Transport' : 'Transportasi' },
+    { id: 'Kuliner', label: isEn ? 'Local Food' : 'Kuliner' },
+  ];
 
   // Indeks pencarian gabungan dari destinasi, homestay, transportasi, dan kuliner
   const searchableDestinations = destinations.map((d) => ({
@@ -26,14 +28,18 @@ export default function SearchModal({ isOpen, onClose }) {
     description: d.summary || d.tagline,
     image: d.cover,
     link: `/destinasi/${d.slug}`,
-    type: 'Destinasi Wisata',
+    type: isEn ? 'Destination' : 'Destinasi Wisata',
     filterGroup: 'Destinasi Wisata',
   }));
 
   const searchableHomestays = homestays.list.map((h) => ({
     title: h.name,
-    category: `${h.rooms} Kamar • Ukuran ${h.size}`,
-    description: `Homestay rumah warga (${h.floorsLabel}, ${h.rooms} kamar, ${h.toilets} toilet).`,
+    category: isEn
+      ? `${h.rooms === 1 ? '1 Room' : `${h.rooms} Rooms`} • Size ${h.size}`
+      : `${h.rooms} Kamar • Ukuran ${h.size}`,
+    description: isEn
+      ? `Local family homestay (${h.floorsLabel}, ${h.rooms === 1 ? '1 room' : `${h.rooms} rooms`}, ${h.toilets} toilets).`
+      : `Homestay rumah warga (${h.floorsLabel}, ${h.rooms} kamar, ${h.toilets} toilet).`,
     image: h.photos && h.photos[0],
     link: `/homestay/${h.slug}`,
     type: 'Homestay',
@@ -43,29 +49,37 @@ export default function SearchModal({ isOpen, onClose }) {
   const searchableTransport = [
     {
       title: transportation.ferry.title,
-      category: 'Penyeberangan Liang Ulu – Sangkuliman',
-      description: 'Kapal feri penyeberangan kendaraan roda dua (Rp 10.000 PP) dan roda empat (Rp 60.000 PP).',
+      category: isEn
+        ? 'Liang Ulu – Sangkuliman Crossing'
+        : 'Penyeberangan Liang Ulu – Sangkuliman',
+      description: isEn
+        ? 'Vehicle ferry crossing for motorbikes (Rp 10.000 round-trip) and cars (Rp 60.000 round-trip).'
+        : 'Kapal feri penyeberangan kendaraan roda dua (Rp 10.000 PP) dan roda empat (Rp 60.000 PP).',
       image: '/images/transportasi/feri-penyeberangan.webp',
       link: '/transportasi',
-      type: 'Transportasi',
+      type: isEn ? 'Transport' : 'Transportasi',
       filterGroup: 'Transportasi',
     },
     {
       title: transportation.boats.title,
-      category: 'Perahu / Gubang (6m, 7m, 8m)',
-      description: 'Perahu/gubang lebar 80 cm untuk susur danau dari Liang Ulu atau Desa Sangkuliman.',
+      category: isEn ? 'Wooden Boat / Gubang (6m, 7m, 8m)' : 'Perahu / Gubang (6m, 7m, 8m)',
+      description: isEn
+        ? '80 cm wide wooden boats for lake tours from Liang Ulu or Sangkuliman Village.'
+        : 'Perahu/gubang lebar 80 cm untuk susur danau dari Liang Ulu atau Desa Sangkuliman.',
       image: '/images/transportasi/perahu-gubang.webp',
       link: '/transportasi',
-      type: 'Transportasi',
+      type: isEn ? 'Transport' : 'Transportasi',
       filterGroup: 'Transportasi',
     },
     {
       title: transportation.charterTrips.title,
-      category: 'Long Boat 9 Rute Antardesa',
-      description: 'Paket perjalanan long boat susur danau dan sungai lengkap dengan infografis resmi.',
+      category: isEn ? 'Long Boat — 9 Village Routes' : 'Long Boat 9 Rute Antardesa',
+      description: isEn
+        ? 'Long boat lake and river tour packages with the official rate infographic.'
+        : 'Paket perjalanan long boat susur danau dan sungai lengkap dengan infografis resmi.',
       image: '/images/transportasi/long-boat.webp',
       link: '/transportasi',
-      type: 'Transportasi',
+      type: isEn ? 'Transport' : 'Transportasi',
       filterGroup: 'Transportasi',
     },
   ];
@@ -77,7 +91,7 @@ export default function SearchModal({ isOpen, onClose }) {
       description: culinaryData.iconic.description,
       image: culinaryData.iconic.photo,
       link: '/kuliner',
-      type: 'Kuliner Khas',
+      type: isEn ? 'Signature Dish' : 'Kuliner Khas',
       filterGroup: 'Kuliner',
     },
     ...culinaryData.kueBasah.map((k) => ({
@@ -86,7 +100,7 @@ export default function SearchModal({ isOpen, onClose }) {
       description: k.description,
       image: k.photo,
       link: '/kuliner',
-      type: 'Kue Basah',
+      type: isEn ? 'Soft Cake' : 'Kue Basah',
       filterGroup: 'Kuliner',
     })),
     ...culinaryData.kueKering.map((k) => ({
@@ -95,7 +109,7 @@ export default function SearchModal({ isOpen, onClose }) {
       description: k.description,
       image: k.photo,
       link: '/kuliner',
-      type: 'Kue Kering',
+      type: isEn ? 'Cookies & Snacks' : 'Kue Kering',
       filterGroup: 'Kuliner',
     })),
     ...culinaryData.pendingItems.map((p) => ({
@@ -104,7 +118,7 @@ export default function SearchModal({ isOpen, onClose }) {
       description: p.description,
       image: p.photo,
       link: '/kuliner',
-      type: 'Hasil Bumi & Olahan',
+      type: isEn ? 'Local Harvest' : 'Hasil Bumi & Olahan',
       filterGroup: 'Kuliner',
     })),
   ];
@@ -158,7 +172,11 @@ export default function SearchModal({ isOpen, onClose }) {
               autoFocus
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari Pesut, Homestay Buah, Feri Liang Ulu, Perahu, Iwak Basumap..."
+              placeholder={
+                isEn
+                  ? 'Search Mahakam Dolphin, Homestays, Ferry, Boats, Iwak Basumap...'
+                  : 'Cari Pesut, Homestay Buah, Feri Liang Ulu, Perahu, Iwak Basumap...'
+              }
               className="flex-1 text-sm sm:text-base bg-transparent border-0 focus:outline-none text-forest-950 placeholder:text-stone-400"
             />
             {searchQuery && (
@@ -175,7 +193,7 @@ export default function SearchModal({ isOpen, onClose }) {
               onClick={onClose}
               className="px-3 py-1.5 rounded-full bg-cream-100 hover:bg-stone-200 text-xs font-semibold text-stone-600"
             >
-              Tutup
+              {isEn ? 'Close' : 'Tutup'}
             </button>
           </div>
 
@@ -202,15 +220,25 @@ export default function SearchModal({ isOpen, onClose }) {
         <div className="p-4 sm:p-6 overflow-y-auto space-y-3">
           <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400 block mb-2">
             {searchQuery || activeCategory !== 'all'
-              ? `Hasil Pencarian (${filtered.length})`
+              ? isEn
+                ? `Search Results (${filtered.length})`
+                : `Hasil Pencarian (${filtered.length})`
+              : isEn
+              ? 'Featured Destinations, Homestays, Transport & Local Food'
               : 'Pilihan Destinasi, Homestay, Transportasi & Kuliner'}
           </span>
 
           {displayedItems.length === 0 ? (
             <div className="py-12 text-center text-stone-500">
-              <p className="text-sm">Tidak ditemukan hasil untuk "{searchQuery}"</p>
+              <p className="text-sm">
+                {isEn
+                  ? `No results found for "${searchQuery}"`
+                  : `Tidak ditemukan hasil untuk "${searchQuery}"`}
+              </p>
               <p className="text-xs text-stone-400 mt-1">
-                Coba kata kunci seperti "pesut", "homestay", "feri", "perahu", "madu", atau "iwak".
+                {isEn
+                  ? 'Try keywords like "dolphin", "homestay", "ferry", "boat", "honey", or "iwak".'
+                  : 'Coba kata kunci seperti "pesut", "homestay", "feri", "perahu", "madu", atau "iwak".'}
               </p>
             </div>
           ) : (
@@ -246,7 +274,7 @@ export default function SearchModal({ isOpen, onClose }) {
                 </div>
 
                 <div className="text-right shrink-0 ml-3 flex items-center text-xs text-forest-900 group-hover:text-gold-300 gap-1">
-                  <span>Lihat</span>
+                  <span>{isEn ? 'View' : 'Lihat'}</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </div>
               </div>

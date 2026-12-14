@@ -20,12 +20,7 @@ import {
   ChevronDown,
   Users
 } from 'lucide-react';
-import {
-  siteConfig,
-  formatWaNumber,
-  homestays,
-  transportation
-} from '../data/villageData';
+import { useLanguage } from '../context/LanguageContext';
 import {
   SERVICE_OPTIONS,
   RECOMMENDED_OPTION,
@@ -34,6 +29,12 @@ import {
   MEAL_OPTIONS,
   BOAT_TYPES,
   BOAT_DEPARTURE_OPTIONS,
+  getServiceLabel,
+  getSleepLabel,
+  getMealLabel,
+  getBoatTypeLabel,
+  getRecommendedLabel,
+  getOtherRouteLabel,
   getTodayLocalDateString,
   calculateNights,
   createInitialFormState,
@@ -57,6 +58,7 @@ function NumberStepper({
   onChange,
   inputRef = null,
   hasError = false,
+  isEn = false,
 }) {
   const numericVal = Number(value) || 0;
 
@@ -107,7 +109,7 @@ function NumberStepper({
           type="button"
           onClick={handleDecrement}
           disabled={numericVal <= min}
-          aria-label={`Kurangi ${label}`}
+          aria-label={isEn ? `Decrease ${label}` : `Kurangi ${label}`}
           className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border border-stone-300 bg-[#FBF9F5] hover:bg-forest-900 hover:text-white hover:border-forest-900 disabled:opacity-40 disabled:hover:bg-[#FBF9F5] disabled:hover:text-stone-500 disabled:hover:border-stone-300 text-forest-900 flex items-center justify-center transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed"
         >
           <Minus className="w-4 h-4" />
@@ -130,7 +132,7 @@ function NumberStepper({
           type="button"
           onClick={handleIncrement}
           disabled={numericVal >= max}
-          aria-label={`Tambah ${label}`}
+          aria-label={isEn ? `Increase ${label}` : `Tambah ${label}`}
           className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border border-stone-300 bg-[#FBF9F5] hover:bg-forest-900 hover:text-white hover:border-forest-900 disabled:opacity-40 text-forest-900 flex items-center justify-center transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed"
         >
           <Plus className="w-4 h-4" />
@@ -161,6 +163,9 @@ function ExpandablePanel({ id, isExpanded, panelRef, children }) {
 }
 
 function InquiryFormModalContent({ context, onClose }) {
+  const { lang, isEn, data } = useLanguage();
+  const { siteConfig, formatWaNumber, homestays, transportation } = data;
+
   const [form, setForm] = useState(() =>
     createInitialFormState(context, homestays.list)
   );
@@ -242,7 +247,6 @@ function InquiryFormModalContent({ context, onClose }) {
     }, 120);
   };
 
-  // Handler Tanggal Kedatangan & Kepulangan
   const handleArrivalChange = (val) => {
     setForm((prev) => {
       let nextDeparture = prev.departureDate;
@@ -289,7 +293,6 @@ function InquiryFormModalContent({ context, onClose }) {
     }
   };
 
-  // Toggle chip layanan (isian lama tidak dihapus saat dibatalkan)
   const handleToggleService = (service) => {
     const isCurrentlySelected = form.selectedServices.includes(service);
     const nextServices = isCurrentlySelected
@@ -298,7 +301,6 @@ function InquiryFormModalContent({ context, onClose }) {
 
     setForm((prev) => {
       const next = { ...prev, selectedServices: nextServices };
-      // Jika Homestay baru diaktifkan dan tanggal sudah terisi, sinkronkan jumlah malam
       if (!isCurrentlySelected && service === 'Homestay') {
         const diff = calculateNights(prev.arrivalDate, prev.departureDate);
         if (diff !== null && diff >= 1) {
@@ -321,7 +323,6 @@ function InquiryFormModalContent({ context, onClose }) {
     }
   };
 
-  // Toggle preferensi homestay (multiple select, dengan default "Ikut rekomendasi pengelola")
   const handleToggleHomestayPref = (nameOption) => {
     setForm((prev) => {
       if (nameOption === RECOMMENDED_OPTION) {
@@ -343,7 +344,6 @@ function InquiryFormModalContent({ context, onClose }) {
     });
   };
 
-  // Toggle pilihan makan di kartu Homestay
   const handleToggleHomestayMeal = (meal) => {
     setForm((prev) => {
       const exists = prev.homestayMeals.includes(meal);
@@ -356,7 +356,6 @@ function InquiryFormModalContent({ context, onClose }) {
     });
   };
 
-  // Toggle jenis transportasi perahu (boleh lebih dari satu)
   const handleToggleBoatType = (boatType) => {
     setForm((prev) => {
       const exists = prev.boatTypes.includes(boatType);
@@ -369,7 +368,6 @@ function InquiryFormModalContent({ context, onClose }) {
     });
   };
 
-  // Toggle ukuran perahu/gubang (multiple select, dengan default "Ikut rekomendasi pengelola")
   const handleToggleBoatSize = (sizeId) => {
     setForm((prev) => {
       if (sizeId === RECOMMENDED_OPTION) {
@@ -390,13 +388,14 @@ function InquiryFormModalContent({ context, onClose }) {
     });
   };
 
-  // Handler 1: Validasi & Kirim via WhatsApp
   const handleSendWhatsApp = () => {
     const nextErrors = { name: '', departureDate: '', ferry: '' };
     let firstInvalidRef = null;
 
     if (!form.name.trim()) {
-      nextErrors.name = 'Mohon isi nama lengkap Anda terlebih dahulu.';
+      nextErrors.name = isEn
+        ? 'Please enter your full name first.'
+        : 'Mohon isi nama lengkap Anda terlebih dahulu.';
       firstInvalidRef = nameInputRef;
     }
 
@@ -405,8 +404,9 @@ function InquiryFormModalContent({ context, onClose }) {
       form.departureDate &&
       form.departureDate < form.arrivalDate
     ) {
-      nextErrors.departureDate =
-        'Tanggal kepulangan tidak boleh sebelum tanggal kedatangan.';
+      nextErrors.departureDate = isEn
+        ? 'Departure date cannot be earlier than arrival date.'
+        : 'Tanggal kepulangan tidak boleh sebelum tanggal kedatangan.';
       if (!firstInvalidRef) firstInvalidRef = departureInputRef;
     }
 
@@ -415,8 +415,9 @@ function InquiryFormModalContent({ context, onClose }) {
       (Number(form.ferryCars) || 0) <= 0 &&
       (Number(form.ferryMotorbikes) || 0) <= 0
     ) {
-      nextErrors.ferry =
-        'Mohon tentukan minimal 1 kendaraan (mobil atau sepeda motor) untuk penyeberangan feri.';
+      nextErrors.ferry = isEn
+        ? 'Please choose at least 1 vehicle (car or motorbike) for the ferry crossing.'
+        : 'Mohon tentukan minimal 1 kendaraan (mobil atau sepeda motor) untuk penyeberangan feri.';
       if (!firstInvalidRef) firstInvalidRef = ferryCarsInputRef;
     }
 
@@ -436,6 +437,7 @@ function InquiryFormModalContent({ context, onClose }) {
     const finalMessage = buildInquiryWhatsAppMessage(form, {
       now: new Date(),
       boatSizesData: transportation.boats.sizes,
+      lang,
     });
     const waNumber = formatWaNumber(siteConfig.whatsapp);
     const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
@@ -445,9 +447,8 @@ function InquiryFormModalContent({ context, onClose }) {
     onClose();
   };
 
-  // Handler 2: Lewati dan Chat Langsung
   const handleSkipDirectChat = () => {
-    const directMessage = buildSkipWhatsAppMessage(form.topic || context);
+    const directMessage = buildSkipWhatsAppMessage(form.topic || context, lang);
     const waNumber = formatWaNumber(siteConfig.whatsapp);
     const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
       directMessage
@@ -466,12 +467,19 @@ function InquiryFormModalContent({ context, onClose }) {
 
   const selectedBoatTariffText =
     form.boatDeparture === 'liang-ulu'
-      ? `Tarif perahu/gubang dari Desa Liang Ulu ke objek wisata di danau: ${transportation.boats.tariffFromLiangUlu}`
+      ? isEn
+        ? `Wooden boat rate from Liang Ulu Village to the lake: ${transportation.boats.tariffFromLiangUlu}`
+        : `Tarif perahu/gubang dari Desa Liang Ulu ke objek wisata di danau: ${transportation.boats.tariffFromLiangUlu}`
+      : isEn
+      ? `Wooden boat rate from Sangkuliman Tourism Village to the lake: ${transportation.boats.tariffFromSangkuliman}`
       : `Tarif perahu/gubang dari Desa Wisata Sangkuliman ke danau: ${transportation.boats.tariffFromSangkuliman}`;
 
   const matchedCharterRoute = transportation.charterTrips.routes.find(
     (r) => r.route === form.charterRoute
   );
+
+  const recommendedLabel = getRecommendedLabel(lang);
+  const otherRouteLabel = getOtherRouteLabel(lang);
 
   return createPortal(
     <div
@@ -489,7 +497,7 @@ function InquiryFormModalContent({ context, onClose }) {
         className="relative w-full max-w-2xl bg-[#FBF9F5] rounded-3xl shadow-2xl border border-stone-200/90 overflow-hidden my-auto max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header Modal (Pertahankan desain hijau gelap + badge Pokdarwis BMT) */}
+        {/* Header Modal */}
         <div className="bg-forest-950 text-white px-4 sm:px-7 py-4 sm:py-5 border-b border-forest-800 flex items-start justify-between gap-3 shrink-0">
           <div className="space-y-1 min-w-0">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/30 text-gold-300 text-[10px] font-bold uppercase tracking-widest">
@@ -500,36 +508,39 @@ function InquiryFormModalContent({ context, onClose }) {
               id="inquiry-modal-title"
               className="font-serif text-lg sm:text-2xl font-bold text-white leading-snug"
             >
-              Tanyakan / Rencanakan Kunjungan
+              {isEn ? 'Ask / Plan Your Visit' : 'Tanyakan / Rencanakan Kunjungan'}
             </h3>
             <p className="text-xs text-stone-300 font-light">
-              Konfirmasi akhir dilakukan langsung oleh pengelola melalui WhatsApp.
+              {isEn
+                ? 'Final confirmation is done directly with our village team on WhatsApp.'
+                : 'Konfirmasi akhir dilakukan langsung oleh pengelola melalui WhatsApp.'}
             </p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup Jendela Pertanyaan"
+            aria-label={isEn ? 'Close Inquiry Window' : 'Tutup Jendela Pertanyaan'}
             className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-stone-200 hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Body Modal (Scrollable, tanpa horizontal overflow) */}
+        {/* Body Modal */}
         <div className="p-4 sm:p-7 overflow-y-auto overflow-x-hidden space-y-5 text-slate-800 flex-1">
-          {/* Peringatan Development bila Nomor WA masih placeholder */}
           {isDevMode && isPlaceholderWa && (
             <div className="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-start gap-2.5">
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold">Info Mode Development:</span> Nomor
-                WhatsApp di{' '}
+                <span className="font-bold">
+                  {isEn ? 'Dev Mode Info:' : 'Info Mode Development:'}
+                </span>{' '}
+                {isEn ? 'WhatsApp number in ' : 'Nomor WhatsApp di '}
                 <code className="bg-amber-100 px-1 py-0.5 rounded font-mono">
                   siteConfig.whatsapp
                 </code>{' '}
-                belum diisi dengan nomor aktif.
+                {isEn ? 'is not set to an active number yet.' : 'belum diisi dengan nomor aktif.'}
               </div>
             </div>
           )}
@@ -543,7 +554,7 @@ function InquiryFormModalContent({ context, onClose }) {
                     htmlFor="inquiry-topic"
                     className="block text-[11px] font-bold uppercase tracking-wider text-forest-900"
                   >
-                    Ubah Topik Pertanyaan
+                    {isEn ? 'Edit Inquiry Topic' : 'Ubah Topik Pertanyaan'}
                   </label>
                   <div className="flex flex-col sm:flex-row gap-2">
                     <input
@@ -552,7 +563,11 @@ function InquiryFormModalContent({ context, onClose }) {
                       type="text"
                       value={form.topic}
                       onChange={(e) => updateField('topic', e.target.value)}
-                      placeholder="Kosongkan bila pertanyaan umum"
+                      placeholder={
+                        isEn
+                          ? 'Leave empty for a general question'
+                          : 'Kosongkan bila pertanyaan umum'
+                      }
                       className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-stone-300 focus:border-forest-800 text-xs sm:text-sm focus:outline-none"
                     />
                     <div className="flex items-center gap-2 shrink-0">
@@ -564,14 +579,14 @@ function InquiryFormModalContent({ context, onClose }) {
                         }}
                         className="px-3 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:text-forest-950 bg-white border border-stone-300 cursor-pointer"
                       >
-                        Hapus
+                        {isEn ? 'Clear' : 'Hapus'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setEditingTopic(false)}
                         className="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-forest-900 hover:bg-forest-800 cursor-pointer"
                       >
-                        Selesai
+                        {isEn ? 'Done' : 'Selesai'}
                       </button>
                     </div>
                   </div>
@@ -581,7 +596,7 @@ function InquiryFormModalContent({ context, onClose }) {
                   <div className="flex items-center gap-2 text-xs text-forest-900 min-w-0">
                     <Compass className="w-4 h-4 text-gold-600 shrink-0" />
                     <span className="truncate">
-                      Topik pertanyaan:{' '}
+                      {isEn ? 'Topic:' : 'Topik pertanyaan:'}{' '}
                       <strong className="font-semibold">{form.topic}</strong>
                     </span>
                   </div>
@@ -590,21 +605,21 @@ function InquiryFormModalContent({ context, onClose }) {
                     onClick={() => setEditingTopic(true)}
                     className="text-[11px] font-semibold text-stone-500 hover:text-forest-900 underline shrink-0 cursor-pointer"
                   >
-                    Ubah
+                    {isEn ? 'Edit' : 'Ubah'}
                   </button>
                 </div>
               )}
             </div>
           )}
 
-          {/* 1. Nama Lengkap (Wajib) & Asal Kota/Daerah (Opsional) */}
+          {/* 1. Nama Lengkap & Asal Kota */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="min-w-0">
               <label
                 htmlFor="inquiry-name"
                 className="block text-xs font-bold uppercase tracking-wider text-forest-950 mb-1.5"
               >
-                Nama Lengkap <span className="text-red-600">*</span>
+                {isEn ? 'Full Name' : 'Nama Lengkap'} <span className="text-red-600">*</span>
               </label>
               <div className="relative">
                 <User className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -620,7 +635,7 @@ function InquiryFormModalContent({ context, onClose }) {
                       setErrors((prev) => ({ ...prev, name: '' }));
                     }
                   }}
-                  placeholder="Contoh: Budi Santoso"
+                  placeholder={isEn ? 'Example: Sarah Johnson' : 'Contoh: Budi Santoso'}
                   aria-required="true"
                   aria-invalid={Boolean(errors.name)}
                   aria-describedby={errors.name ? 'inquiry-name-error' : undefined}
@@ -647,9 +662,9 @@ function InquiryFormModalContent({ context, onClose }) {
                 htmlFor="inquiry-origin"
                 className="block text-xs font-bold uppercase tracking-wider text-forest-950 mb-1.5"
               >
-                Asal Kota / Daerah{' '}
+                {isEn ? 'City / Country' : 'Asal Kota / Daerah'}{' '}
                 <span className="text-stone-400 font-normal lowercase">
-                  (opsional)
+                  ({isEn ? 'optional' : 'opsional'})
                 </span>
               </label>
               <div className="relative">
@@ -659,22 +674,24 @@ function InquiryFormModalContent({ context, onClose }) {
                   type="text"
                   value={form.origin}
                   onChange={(e) => updateField('origin', e.target.value)}
-                  placeholder="Contoh: Samarinda / Tenggarong"
+                  placeholder={
+                    isEn ? 'Example: Jakarta / Singapore' : 'Contoh: Samarinda / Tenggarong'
+                  }
                   className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-forest-800 text-sm focus:outline-none transition-colors"
                 />
               </div>
             </div>
           </div>
 
-          {/* 2. Tujuan atau Minat Berkunjung (Textarea Bebas) */}
+          {/* 2. Tujuan atau Minat Berkunjung */}
           <div>
             <label
               htmlFor="inquiry-purpose"
               className="block text-xs font-bold uppercase tracking-wider text-forest-950 mb-1.5"
             >
-              Tujuan atau minat berkunjung{' '}
+              {isEn ? 'What would you like to see or do?' : 'Tujuan atau minat berkunjung'}{' '}
               <span className="text-stone-400 font-normal lowercase">
-                (opsional)
+                ({isEn ? 'optional' : 'opsional'})
               </span>
             </label>
             <textarea
@@ -682,12 +699,16 @@ function InquiryFormModalContent({ context, onClose }) {
               rows={3}
               value={form.purpose}
               onChange={(e) => updateField('purpose', e.target.value)}
-              placeholder="Contoh: ingin melihat Pesut Mahakam, menikmati sunset di Tanjung Rappeh, dan mencicipi Iwak Basumap"
+              placeholder={
+                isEn
+                  ? 'Example: spot Mahakam dolphins, watch the sunset at Tanjung Rappeh, and try Iwak Basumap'
+                  : 'Contoh: ingin melihat Pesut Mahakam, menikmati sunset di Tanjung Rappeh, dan mencicipi Iwak Basumap'
+              }
               className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-forest-800 text-sm focus:outline-none resize-y leading-relaxed"
             />
           </div>
 
-          {/* 3. Tanggal Kunjungan (Kedatangan & Kepulangan) */}
+          {/* 3. Tanggal Kunjungan */}
           <div className="space-y-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="min-w-0">
@@ -695,9 +716,9 @@ function InquiryFormModalContent({ context, onClose }) {
                   htmlFor="inquiry-arrival"
                   className="block text-xs font-bold uppercase tracking-wider text-forest-950 mb-1.5"
                 >
-                  Tanggal kedatangan{' '}
+                  {isEn ? 'Arrival Date' : 'Tanggal kedatangan'}{' '}
                   <span className="text-stone-400 font-normal lowercase">
-                    (opsional)
+                    ({isEn ? 'optional' : 'opsional'})
                   </span>
                 </label>
                 <div className="relative">
@@ -718,9 +739,9 @@ function InquiryFormModalContent({ context, onClose }) {
                   htmlFor="inquiry-departure"
                   className="block text-xs font-bold uppercase tracking-wider text-forest-950 mb-1.5"
                 >
-                  Tanggal kepulangan{' '}
+                  {isEn ? 'Departure Date' : 'Tanggal kepulangan'}{' '}
                   <span className="text-stone-400 font-normal lowercase">
-                    (opsional)
+                    ({isEn ? 'optional' : 'opsional'})
                   </span>
                 </label>
                 <div className="relative">
@@ -762,53 +783,59 @@ function InquiryFormModalContent({ context, onClose }) {
                 <Info className="w-3.5 h-3.5 text-gold-600 shrink-0" />
                 <span>
                   {computedNights > 0
-                    ? `± ${computedNights} malam`
+                    ? isEn
+                      ? `± ${computedNights} ${computedNights === 1 ? 'night' : 'nights'}`
+                      : `± ${computedNights} malam`
+                    : isEn
+                    ? 'Day trip (returning the same day)'
                     : 'Kunjungan sehari (pulang di hari yang sama)'}
                 </span>
               </p>
             )}
           </div>
 
-          {/* 4. Jumlah Orang (Baris Sendiri Lebar Penuh, 2 Stepper Sentuhan >= 40px) */}
+          {/* 4. Jumlah Orang */}
           <fieldset className="space-y-2 border-0 p-0 m-0">
             <legend className="text-xs font-bold uppercase tracking-wider text-forest-950 flex items-center gap-1.5 mb-1.5">
               <Users className="w-3.5 h-3.5 text-gold-600" />
-              <span>Jumlah Orang</span>
+              <span>{isEn ? 'Number of Guests' : 'Jumlah Orang'}</span>
             </legend>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <NumberStepper
                 id="inquiry-adults"
-                label="Dewasa"
-                helper="Minimal 1"
+                label={isEn ? 'Adults' : 'Dewasa'}
+                helper={isEn ? 'At least 1' : 'Minimal 1'}
                 value={form.adults}
                 min={1}
                 max={99}
+                isEn={isEn}
                 onChange={(val) => updateField('adults', val)}
               />
               <NumberStepper
                 id="inquiry-children"
-                label="Anak"
-                helper="Opsional"
+                label={isEn ? 'Children' : 'Anak'}
+                helper={isEn ? 'Optional' : 'Opsional'}
                 value={form.childrenCount}
                 min={0}
                 max={99}
+                isEn={isEn}
                 onChange={(val) => updateField('childrenCount', val)}
               />
             </div>
           </fieldset>
 
-          {/* 5. Kebutuhan Layanan (Chip Pill + Bagian Expand Kondisional) */}
+          {/* 5. Kebutuhan Layanan */}
           <div>
             <span className="block text-xs font-bold uppercase tracking-wider text-forest-950 mb-2">
-              Kebutuhan Layanan{' '}
+              {isEn ? 'Services Needed' : 'Kebutuhan Layanan'}{' '}
               <span className="text-stone-400 font-normal lowercase">
-                (opsional)
+                ({isEn ? 'optional' : 'opsional'})
               </span>
             </span>
             <div
               className="flex flex-wrap gap-2"
               role="group"
-              aria-label="Pilihan kebutuhan layanan"
+              aria-label={isEn ? 'Select needed services' : 'Pilihan kebutuhan layanan'}
             >
               {SERVICE_OPTIONS.map((service) => {
                 const isSelected = form.selectedServices.includes(service);
@@ -832,7 +859,7 @@ function InquiryFormModalContent({ context, onClose }) {
                     {isSelected && (
                       <Check className="w-3.5 h-3.5 text-forest-950 shrink-0" />
                     )}
-                    <span>{service}</span>
+                    <span>{getServiceLabel(service, lang)}</span>
                     {isExpandable && (
                       <ChevronDown
                         className={`w-3.5 h-3.5 transition-transform duration-200 motion-reduce:transition-none ${
@@ -854,44 +881,48 @@ function InquiryFormModalContent({ context, onClose }) {
               <fieldset className="rounded-2xl bg-[#F4EFE4]/85 border border-forest-900/15 p-4 sm:p-5 space-y-4">
                 <legend className="px-2.5 py-1 rounded-full bg-forest-900 text-gold-300 text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
                   <Home className="w-3.5 h-3.5" />
-                  <span>Detail Menginap</span>
+                  <span>{isEn ? 'Homestay Details' : 'Detail Menginap'}</span>
                 </legend>
 
-                {/* Jumlah malam & Jumlah kamar */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <NumberStepper
                     id="inquiry-homestay-nights"
-                    label="Jumlah malam"
+                    label={isEn ? 'Nights' : 'Jumlah malam'}
                     helper={
                       computedNights !== null && computedNights > 0
-                        ? 'Sesuai tanggal'
+                        ? isEn
+                          ? 'Matches dates'
+                          : 'Sesuai tanggal'
+                        : isEn
+                        ? 'Set manually'
                         : 'Isi manual'
                     }
                     value={form.homestayNights}
                     min={1}
                     max={60}
+                    isEn={isEn}
                     onChange={(val) => updateField('homestayNights', val)}
                   />
                   <NumberStepper
                     id="inquiry-homestay-rooms"
-                    label="Jumlah kamar"
-                    helper="Minimal 1"
+                    label={isEn ? 'Rooms' : 'Jumlah kamar'}
+                    helper={isEn ? 'At least 1' : 'Minimal 1'}
                     value={form.homestayRooms}
                     min={1}
                     max={homestays.summary.totalRooms}
+                    isEn={isEn}
                     onChange={(val) => updateField('homestayRooms', val)}
                   />
                 </div>
 
-                {/* Pilihan tempat tidur (pilih satu) */}
                 <div className="space-y-1.5">
                   <span className="block text-xs font-bold text-forest-950">
-                    Pilihan tempat tidur
+                    {isEn ? 'Sleeping arrangement' : 'Pilihan tempat tidur'}
                   </span>
                   <div
                     className="flex flex-wrap gap-2"
                     role="radiogroup"
-                    aria-label="Pilihan tempat tidur"
+                    aria-label={isEn ? 'Sleeping arrangement' : 'Pilihan tempat tidur'}
                   >
                     {SLEEP_OPTIONS.map((option) => {
                       const active = form.homestaySleepType === option;
@@ -911,33 +942,35 @@ function InquiryFormModalContent({ context, onClose }) {
                           {active && (
                             <Check className="w-3.5 h-3.5 text-gold-400 shrink-0" />
                           )}
-                          <span>{option}</span>
+                          <span>{getSleepLabel(option, lang)}</span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                {/* Preferensi homestay (13 homestay dari villageData.js) */}
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-1">
                     <span className="text-xs font-bold text-forest-950">
-                      Preferensi homestay{' '}
+                      {isEn ? 'Preferred homestay' : 'Preferensi homestay'}{' '}
                       <span className="text-stone-500 font-normal">
-                        (opsional, boleh pilih lebih dari satu)
+                        {isEn
+                          ? '(optional, you can choose more than one)'
+                          : '(opsional, boleh pilih lebih dari satu)'}
                       </span>
                     </span>
                     <span className="text-[11px] text-stone-500">
-                      {homestays.list.length} rumah warga tersedia
+                      {isEn
+                        ? `${homestays.list.length} local homes available`
+                        : `${homestays.list.length} rumah warga tersedia`}
                     </span>
                   </div>
 
                   <div
                     className="max-h-44 overflow-y-auto rounded-xl bg-white border border-stone-200 p-2.5 flex flex-wrap gap-2"
                     role="group"
-                    aria-label="Preferensi homestay"
+                    aria-label={isEn ? 'Preferred homestay' : 'Preferensi homestay'}
                   >
-                    {/* Pilihan teratas default */}
                     <button
                       type="button"
                       aria-pressed={form.homestayPreferences.includes(
@@ -953,10 +986,9 @@ function InquiryFormModalContent({ context, onClose }) {
                       {form.homestayPreferences.includes(RECOMMENDED_OPTION) && (
                         <Check className="w-3.5 h-3.5 text-gold-400 shrink-0" />
                       )}
-                      <span>{RECOMMENDED_OPTION}</span>
+                      <span>{recommendedLabel}</span>
                     </button>
 
-                    {/* Daftar 13 homestay dibaca dari homestays.list */}
                     {homestays.list.map((h) => {
                       const active = form.homestayPreferences.includes(h.name);
                       return (
@@ -982,7 +1014,11 @@ function InquiryFormModalContent({ context, onClose }) {
                                 : 'bg-stone-100 text-stone-500'
                             }`}
                           >
-                            {h.rooms} kamar
+                            {isEn
+                              ? h.rooms === 1
+                                ? '1 room'
+                                : `${h.rooms} rooms`
+                              : `${h.rooms} kamar`}
                           </span>
                         </button>
                       );
@@ -990,18 +1026,19 @@ function InquiryFormModalContent({ context, onClose }) {
                   </div>
                 </div>
 
-                {/* Pilihan Makan (opsional, multi-select) */}
                 <div className="space-y-1.5">
                   <span className="block text-xs font-bold text-forest-950">
-                    Makan selama menginap{' '}
+                    {isEn ? 'Meals during your stay' : 'Makan selama menginap'}{' '}
                     <span className="text-stone-500 font-normal">
-                      (opsional, boleh pilih lebih dari satu)
+                      {isEn
+                        ? '(optional, select any)'
+                        : '(opsional, boleh pilih lebih dari satu)'}
                     </span>
                   </span>
                   <div
                     className="flex flex-wrap gap-2"
                     role="group"
-                    aria-label="Pilihan makan di homestay"
+                    aria-label={isEn ? 'Homestay meal options' : 'Pilihan makan di homestay'}
                   >
                     {MEAL_OPTIONS.map((meal) => {
                       const active = form.homestayMeals.includes(meal);
@@ -1020,22 +1057,21 @@ function InquiryFormModalContent({ context, onClose }) {
                           {active && (
                             <Check className="w-3.5 h-3.5 text-gold-400 shrink-0" />
                           )}
-                          <span>{meal}</span>
+                          <span>{getMealLabel(meal, lang)}</span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                {/* Catatan khusus menginap */}
                 <div>
                   <label
                     htmlFor="inquiry-homestay-note"
                     className="block text-xs font-bold text-forest-950 mb-1"
                   >
-                    Catatan khusus menginap{' '}
+                    {isEn ? 'Special stay notes' : 'Catatan khusus menginap'}{' '}
                     <span className="text-stone-500 font-normal">
-                      (opsional)
+                      ({isEn ? 'optional' : 'opsional'})
                     </span>
                   </label>
                   <input
@@ -1043,16 +1079,19 @@ function InquiryFormModalContent({ context, onClose }) {
                     type="text"
                     value={form.homestayNote}
                     onChange={(e) => updateField('homestayNote', e.target.value)}
-                    placeholder="Contoh: membawa anak kecil atau lansia, mohon kamar mudah diakses"
+                    placeholder={
+                      isEn
+                        ? 'Example: traveling with young kids or elderly guests, need ground-floor room'
+                        : 'Contoh: membawa anak kecil atau lansia, mohon kamar mudah diakses'
+                    }
                     className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-forest-800 text-xs sm:text-sm focus:outline-none"
                   />
                 </div>
 
-                {/* Kotak Info Kecil: Tarif Acuan (dibaca dari homestays.pricing, tanpa total/estimasi) */}
                 <div className="rounded-xl bg-white/95 border border-stone-200/90 p-3.5 space-y-2">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-forest-950">
                     <Info className="w-3.5 h-3.5 text-gold-600 shrink-0" />
-                    <span>Tarif acuan homestay</span>
+                    <span>{isEn ? 'Homestay guide rates' : 'Tarif acuan homestay'}</span>
                   </div>
                   <ul className="space-y-1 text-xs text-stone-600">
                     {homestays.pricing.map((rate) => (
@@ -1085,21 +1124,22 @@ function InquiryFormModalContent({ context, onClose }) {
               <fieldset className="rounded-2xl bg-[#F4EFE4]/85 border border-forest-900/15 p-4 sm:p-5 space-y-4">
                 <legend className="px-2.5 py-1 rounded-full bg-forest-900 text-gold-300 text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
                   <Ship className="w-3.5 h-3.5" />
-                  <span>Detail Transportasi Perahu</span>
+                  <span>{isEn ? 'Boat Transport Details' : 'Detail Transportasi Perahu'}</span>
                 </legend>
 
-                {/* Pilihan jenis transportasi perahu (boleh lebih dari satu) */}
                 <div className="space-y-2">
                   <span className="block text-xs font-bold text-forest-950">
-                    Pilih jenis perahu{' '}
+                    {isEn ? 'Choose boat type' : 'Pilih jenis perahu'}{' '}
                     <span className="text-stone-500 font-normal">
-                      (boleh pilih lebih dari satu)
+                      {isEn
+                        ? '(you can choose more than one)'
+                        : '(boleh pilih lebih dari satu)'}
                     </span>
                   </span>
                   <div
                     className="flex flex-wrap gap-2"
                     role="group"
-                    aria-label="Jenis transportasi perahu"
+                    aria-label={isEn ? 'Boat transport type' : 'Jenis transportasi perahu'}
                   >
                     {[BOAT_TYPES.GUBANG, BOAT_TYPES.CHARTER].map((type) => {
                       const active = form.boatTypes.includes(type);
@@ -1118,7 +1158,7 @@ function InquiryFormModalContent({ context, onClose }) {
                           {active && (
                             <Check className="w-3.5 h-3.5 text-gold-400 shrink-0" />
                           )}
-                          <span>{type}</span>
+                          <span>{getBoatTypeLabel(type, lang)}</span>
                         </button>
                       );
                     })}
@@ -1129,18 +1169,17 @@ function InquiryFormModalContent({ context, onClose }) {
                 {isGubangChecked && (
                   <div className="rounded-xl bg-white border border-stone-200 p-3.5 sm:p-4 space-y-3.5">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-forest-900">
-                      Perahu/gubang ke danau
+                      {getBoatTypeLabel(BOAT_TYPES.GUBANG, lang)}
                     </h4>
 
-                    {/* Titik berangkat (pilih satu) */}
                     <div className="space-y-1.5">
                       <span className="block text-xs font-semibold text-forest-950">
-                        Titik berangkat
+                        {isEn ? 'Starting point' : 'Titik berangkat'}
                       </span>
                       <div
                         className="flex flex-wrap gap-2"
                         role="radiogroup"
-                        aria-label="Titik berangkat perahu atau gubang"
+                        aria-label={isEn ? 'Boat starting point' : 'Titik berangkat perahu atau gubang'}
                       >
                         {BOAT_DEPARTURE_OPTIONS.map((opt) => {
                           const active = form.boatDeparture === opt.id;
@@ -1160,25 +1199,26 @@ function InquiryFormModalContent({ context, onClose }) {
                               {active && (
                                 <Check className="w-3.5 h-3.5 text-gold-400 shrink-0" />
                               )}
-                              <span>{opt.label}</span>
+                              <span>{isEn ? opt.labelEn : opt.label}</span>
                             </button>
                           );
                         })}
                       </div>
                     </div>
 
-                    {/* Ukuran perahu (dibaca dari transportation.boats.sizes) */}
                     <div className="space-y-1.5">
                       <span className="block text-xs font-semibold text-forest-950">
-                        Ukuran perahu{' '}
+                        {isEn ? 'Boat size' : 'Ukuran perahu'}{' '}
                         <span className="text-stone-500 font-normal">
-                          (lebar {transportation.boats.width}, pilih satu atau lebih)
+                          {isEn
+                            ? `(${transportation.boats.width} wide, select one or more)`
+                            : `(lebar ${transportation.boats.width}, pilih satu atau lebih)`}
                         </span>
                       </span>
                       <div
                         className="flex flex-wrap gap-2"
                         role="group"
-                        aria-label="Ukuran perahu atau gubang"
+                        aria-label={isEn ? 'Boat size' : 'Ukuran perahu atau gubang'}
                       >
                         <button
                           type="button"
@@ -1197,7 +1237,7 @@ function InquiryFormModalContent({ context, onClose }) {
                           {form.boatSizes.includes(RECOMMENDED_OPTION) && (
                             <Check className="w-3.5 h-3.5 text-gold-400 shrink-0" />
                           )}
-                          <span>{RECOMMENDED_OPTION}</span>
+                          <span>{recommendedLabel}</span>
                         </button>
 
                         {transportation.boats.sizes.map((boat) => {
@@ -1218,7 +1258,9 @@ function InquiryFormModalContent({ context, onClose }) {
                                 <Check className="w-3.5 h-3.5 text-gold-400 shrink-0" />
                               )}
                               <span>
-                                {boat.length} (muatan {boat.capacity})
+                                {isEn
+                                  ? `${boat.length} (fits ${boat.capacity})`
+                                  : `${boat.length} (muatan ${boat.capacity})`}
                               </span>
                             </button>
                           );
@@ -1226,20 +1268,19 @@ function InquiryFormModalContent({ context, onClose }) {
                       </div>
                     </div>
 
-                    {/* Jumlah perahu (stepper opsional) */}
                     <div className="max-w-xs">
                       <NumberStepper
                         id="inquiry-boat-count"
-                        label="Jumlah perahu"
-                        helper="Opsional (0 = belum pasti)"
+                        label={isEn ? 'Number of boats' : 'Jumlah perahu'}
+                        helper={isEn ? 'Optional (0 = not sure yet)' : 'Opsional (0 = belum pasti)'}
                         value={form.boatCount}
                         min={0}
                         max={20}
+                        isEn={isEn}
                         onChange={(val) => updateField('boatCount', val)}
                       />
                     </div>
 
-                    {/* Tarif per orang sesuai titik berangkat */}
                     <div className="text-xs text-stone-600 bg-[#FBF9F5] rounded-xl p-2.5 border border-stone-200/80 space-y-0.5">
                       <p className="font-medium text-forest-950">
                         {selectedBoatTariffText}
@@ -1251,11 +1292,11 @@ function InquiryFormModalContent({ context, onClose }) {
                   </div>
                 )}
 
-                {/* Sub-panel 2: Paket Susuri Danau dan Sungai (long boat) */}
+                {/* Sub-panel 2: Paket Susuri Danau dan Sungai */}
                 {isCharterChecked && (
                   <div className="rounded-xl bg-white border border-stone-200 p-3.5 sm:p-4 space-y-3">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-forest-900">
-                      Paket Susuri Danau dan Sungai (long boat)
+                      {getBoatTypeLabel(BOAT_TYPES.CHARTER, lang)}
                     </h4>
 
                     <div>
@@ -1263,7 +1304,7 @@ function InquiryFormModalContent({ context, onClose }) {
                         htmlFor="inquiry-charter-route"
                         className="block text-xs font-semibold text-forest-950 mb-1.5"
                       >
-                        Pilih rute perjalanan
+                        {isEn ? 'Choose a route' : 'Pilih rute perjalanan'}
                       </label>
                       <select
                         id="inquiry-charter-route"
@@ -1274,7 +1315,7 @@ function InquiryFormModalContent({ context, onClose }) {
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF9F5] border border-stone-300 focus:border-forest-800 text-xs sm:text-sm text-forest-950 focus:outline-none"
                       >
                         <option value={OTHER_ROUTE_OPTION}>
-                          {OTHER_ROUTE_OPTION}
+                          {otherRouteLabel}
                         </option>
                         {transportation.charterTrips.routes.map((item) => (
                           <option key={item.no} value={item.route}>
@@ -1288,13 +1329,16 @@ function InquiryFormModalContent({ context, onClose }) {
                       {matchedCharterRoute ? (
                         <p className="font-medium text-forest-950">
                           {matchedCharterRoute.route}:{' '}
-                          <strong>{matchedCharterRoute.price}</strong> — Tarif
-                          paket sesuai daftar pengelola.
+                          <strong>{matchedCharterRoute.price}</strong> —{' '}
+                          {isEn
+                            ? 'Official package rate from the village team.'
+                            : 'Tarif paket sesuai daftar pengelola.'}
                         </p>
                       ) : (
                         <p className="font-medium text-forest-950">
-                          Tarif paket sesuai daftar pengelola (tersedia 9 rute
-                          resmi pada infografis).
+                          {isEn
+                            ? 'Official package rates follow our price list (9 routes on the infographic).'
+                            : 'Tarif paket sesuai daftar pengelola (tersedia 9 rute resmi pada infografis).'}
                         </p>
                       )}
                       <p className="text-[11px] text-stone-500 italic">
@@ -1315,17 +1359,20 @@ function InquiryFormModalContent({ context, onClose }) {
               <fieldset className="rounded-2xl bg-[#F4EFE4]/85 border border-forest-900/15 p-4 sm:p-5 space-y-4">
                 <legend className="px-2.5 py-1 rounded-full bg-forest-900 text-gold-300 text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
                   <Car className="w-3.5 h-3.5" />
-                  <span>Detail Penyeberangan Feri Liang Ulu</span>
+                  <span>
+                    {isEn ? 'Liang Ulu Ferry Crossing Details' : 'Detail Penyeberangan Feri Liang Ulu'}
+                  </span>
                 </legend>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <NumberStepper
                     id="inquiry-ferry-cars"
-                    label="Jumlah mobil"
-                    helper="Roda empat"
+                    label={isEn ? 'Cars' : 'Jumlah mobil'}
+                    helper={isEn ? '4-wheel' : 'Roda empat'}
                     value={form.ferryCars}
                     min={0}
                     max={20}
+                    isEn={isEn}
                     inputRef={ferryCarsInputRef}
                     hasError={Boolean(errors.ferry)}
                     onChange={(val) => {
@@ -1337,11 +1384,12 @@ function InquiryFormModalContent({ context, onClose }) {
                   />
                   <NumberStepper
                     id="inquiry-ferry-motorbikes"
-                    label="Jumlah sepeda motor"
-                    helper="Roda dua"
+                    label={isEn ? 'Motorbikes' : 'Jumlah sepeda motor'}
+                    helper={isEn ? '2-wheel' : 'Roda dua'}
                     value={form.ferryMotorbikes}
                     min={0}
                     max={50}
+                    isEn={isEn}
                     hasError={Boolean(errors.ferry)}
                     onChange={(val) => {
                       updateField('ferryMotorbikes', val);
@@ -1362,11 +1410,14 @@ function InquiryFormModalContent({ context, onClose }) {
                   </p>
                 )}
 
-                {/* Tarif pulang-pergi dari transportation.ferry */}
                 <div className="rounded-xl bg-white/95 border border-stone-200/90 p-3 space-y-1.5">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-forest-950">
                     <Info className="w-3.5 h-3.5 text-gold-600 shrink-0" />
-                    <span>Tarif acuan feri ({transportation.ferry.route})</span>
+                    <span>
+                      {isEn
+                        ? `Ferry guide rates (${transportation.ferry.route})`
+                        : `Tarif acuan feri (${transportation.ferry.route})`}
+                    </span>
                   </div>
                   <ul className="space-y-1 text-xs text-stone-600">
                     {transportation.ferry.tariffs.map((t, idx) => (
@@ -1391,15 +1442,15 @@ function InquiryFormModalContent({ context, onClose }) {
             </ExpandablePanel>
           </div>
 
-          {/* 6. Pesan atau Pertanyaan Tambahan (Opsional) */}
+          {/* 6. Pesan atau Pertanyaan Tambahan */}
           <div>
             <label
               htmlFor="inquiry-message"
               className="block text-xs font-bold uppercase tracking-wider text-forest-950 mb-1.5"
             >
-              Pesan atau Pertanyaan Tambahan{' '}
+              {isEn ? 'Additional Questions or Notes' : 'Pesan atau Pertanyaan Tambahan'}{' '}
               <span className="text-stone-400 font-normal lowercase">
-                (opsional)
+                ({isEn ? 'optional' : 'opsional'})
               </span>
             </label>
             <textarea
@@ -1407,20 +1458,24 @@ function InquiryFormModalContent({ context, onClose }) {
               rows={2}
               value={form.additionalMessage}
               onChange={(e) => updateField('additionalMessage', e.target.value)}
-              placeholder="Tuliskan pertanyaan khusus mengenai rute, kondisi air danau, homestay, atau kuliner..."
+              placeholder={
+                isEn
+                  ? 'Write any special questions about routes, lake water level, homestays, or local food...'
+                  : 'Tuliskan pertanyaan khusus mengenai rute, kondisi air danau, homestay, atau kuliner...'
+              }
               className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:border-forest-800 text-sm focus:outline-none resize-none"
             />
           </div>
         </div>
 
-        {/* Footer Tombol Aksi (Tetap menempel di bawah modal) */}
+        {/* Footer Tombol Aksi */}
         <div className="px-4 sm:px-7 py-4 bg-white border-t border-stone-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={handleSkipDirectChat}
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-stone-600 hover:text-forest-950 hover:bg-stone-100 transition-colors order-2 sm:order-1 cursor-pointer"
           >
-            <span>Lewati dan Chat Langsung</span>
+            <span>{isEn ? 'Skip & Chat Directly' : 'Lewati dan Chat Langsung'}</span>
             <ExternalLink className="w-3.5 h-3.5 shrink-0" />
           </button>
 
@@ -1430,7 +1485,7 @@ function InquiryFormModalContent({ context, onClose }) {
             className="inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-forest-900 hover:bg-forest-800 text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all order-1 sm:order-2 cursor-pointer"
           >
             <MessageCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Kirim via WhatsApp</span>
+            <span>{isEn ? 'Send via WhatsApp' : 'Kirim via WhatsApp'}</span>
           </button>
         </div>
       </div>
@@ -1444,11 +1499,12 @@ export default function InquiryFormModal({
   onClose,
   context = '',
 }) {
+  const { lang } = useLanguage();
   if (!isOpen) return null;
 
   return (
     <InquiryFormModalContent
-      key={context || 'default'}
+      key={`${lang}-${context || 'default'}`}
       context={context}
       onClose={onClose}
     />

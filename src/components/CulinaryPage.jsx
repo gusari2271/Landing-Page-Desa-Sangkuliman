@@ -10,13 +10,17 @@ import {
   Info,
   ArrowRight
 } from 'lucide-react';
-import { culinaryData } from '../data/villageData';
+import { useLanguage } from '../context/LanguageContext';
 import WhatsAppButton from './WhatsAppButton';
 import ImageWithFallback from './ContentBlocks/ImageWithFallback';
 import GalleryCarousel from './ContentBlocks/GalleryCarousel';
 import Footer from './Footer';
+import LanguageSwitcher from './LanguageSwitcher';
 
 export default function CulinaryPage() {
+  const { isEn, data } = useLanguage();
+  const { culinaryData } = data;
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -25,19 +29,23 @@ export default function CulinaryPage() {
     <div className="min-h-screen bg-[#FBF9F5] text-stone-800 selection:bg-forest-900 selection:text-white flex flex-col">
       
       {/* 1. TOP NAV */}
-      <nav className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between">
+      <nav className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-2">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 font-semibold text-forest-900 hover:text-gold-600 transition-colors group text-sm"
+          className="inline-flex items-center gap-1.5 font-semibold text-forest-900 hover:text-gold-600 transition-colors group text-sm shrink-0"
         >
           <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-          <span>Kembali ke Beranda</span>
+          <span className="hidden sm:inline">{isEn ? 'Back to Home' : 'Kembali ke Beranda'}</span>
+          <span className="sm:hidden">{isEn ? 'Home' : 'Beranda'}</span>
         </Link>
-        <WhatsAppButton
-          destinationName="Kuliner & Oleh-Oleh Khas"
-          variant="compact"
-          label="Tanya Kuliner"
-        />
+        <div className="flex items-center gap-2 shrink-0">
+          <LanguageSwitcher variant="light" />
+          <WhatsAppButton
+            destinationName={isEn ? 'Local Food & Souvenirs' : 'Kuliner & Oleh-Oleh Khas'}
+            variant="compact"
+            label={isEn ? 'Ask About Food' : 'Tanya Kuliner'}
+          />
+        </div>
       </nav>
 
       {/* 2. HEADER HERO */}
@@ -45,14 +53,25 @@ export default function CulinaryPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-gold-300 text-[10px] font-bold uppercase tracking-widest border border-white/20">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>GASTRONOMI & KRIYA LOKAL</span>
+            <span>{isEn ? 'LOCAL FOOD & HANDICRAFTS' : 'GASTRONOMI & KRIYA LOKAL'}</span>
           </div>
           <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-tight">
-            Kuliner & Oleh-Oleh <br />
-            <span className="italic font-light text-gold-200">Khas Sangkuliman</span>
+            {isEn ? (
+              <>
+                Local Food & Souvenirs <br />
+                <span className="italic font-light text-gold-200">of Sangkuliman</span>
+              </>
+            ) : (
+              <>
+                Kuliner & Oleh-Oleh <br />
+                <span className="italic font-light text-gold-200">Khas Sangkuliman</span>
+              </>
+            )}
           </h1>
           <p className="text-stone-300 text-sm sm:text-base font-light max-w-2xl mx-auto leading-relaxed">
-            Menikmati cita rasa otentik masakan kampung nelayan, kue basah dan kering tradisional, hasil bumi Buah Nyiur, Madu Lebah Kelulut Saguntur, hingga racikan Kopi BMT di ujung perkampungan.
+            {isEn
+              ? 'Taste real fishing-village cooking, traditional cakes and snacks, fresh village coconuts, Saguntur stingless-bee honey, and BMT Coffee at Kedai BMT.'
+              : 'Menikmati cita rasa otentik masakan kampung nelayan, kue basah dan kering tradisional, hasil bumi Buah Nyiur, Madu Lebah Kelulut Saguntur, hingga racikan Kopi BMT di ujung perkampungan.'}
           </p>
         </div>
       </header>
@@ -69,7 +88,11 @@ export default function CulinaryPage() {
                 alt={culinaryData.iconic.title}
                 className="w-full h-72 sm:h-84 object-cover"
                 containerClassName="w-full h-full"
-                caption="Iwak Basumap olahan ikan air tawar segar Danau Saguntur"
+                caption={
+                  isEn
+                    ? 'Iwak Basumap steamed fresh fish dish from Saguntur Lake'
+                    : 'Iwak Basumap olahan ikan air tawar segar Danau Saguntur'
+                }
               />
             </div>
 
@@ -81,7 +104,7 @@ export default function CulinaryPage() {
                 {culinaryData.iconic.isGeneralDescription && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-300 text-[10px] font-semibold">
                     <Info className="w-3 h-3 text-stone-500" />
-                    <span>Deskripsi umum</span>
+                    <span>{isEn ? 'General description' : 'Deskripsi umum'}</span>
                   </span>
                 )}
               </div>
@@ -93,8 +116,12 @@ export default function CulinaryPage() {
               </p>
               <div className="pt-2">
                 <WhatsAppButton
-                  destinationName="Kuliner Iwak Basumap Danau Saguntur"
-                  label="Tanyakan Informasi Iwak Basumap"
+                  destinationName={
+                    isEn
+                      ? 'Saguntur Lake Iwak Basumap Dish'
+                      : 'Kuliner Iwak Basumap Danau Saguntur'
+                  }
+                  label={isEn ? 'Ask About Iwak Basumap' : 'Tanyakan Informasi Iwak Basumap'}
                 />
               </div>
             </div>
@@ -105,8 +132,12 @@ export default function CulinaryPage() {
             <div className="pt-4 border-t border-stone-200/80">
               <GalleryCarousel
                 images={culinaryData.iconic.gallery}
-                title="Dokumentasi Sajian Iwak Basumap"
-                caption="Ragam sajian Iwak Basumap berbahan ikan segar tangkapan nelayan Danau Saguntur."
+                title={isEn ? 'Iwak Basumap Photo Gallery' : 'Dokumentasi Sajian Iwak Basumap'}
+                caption={
+                  isEn
+                    ? 'Freshly steamed Iwak Basumap dishes made from Saguntur Lake fish caught by local fishermen.'
+                    : 'Ragam sajian Iwak Basumap berbahan ikan segar tangkapan nelayan Danau Saguntur.'
+                }
               />
             </div>
           )}
@@ -116,10 +147,10 @@ export default function CulinaryPage() {
         <section className="space-y-6">
           <div>
             <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-gold-600 block mb-1">
-              SAJIAN PEMBUKA TAMU
+              {isEn ? 'WELCOME TREATS FOR GUESTS' : 'SAJIAN PEMBUKA TAMU'}
             </span>
             <h3 className="font-serif text-2xl sm:text-3xl font-bold text-forest-950">
-              Kue Basah Tradisional
+              {isEn ? 'Traditional Soft Cakes' : 'Kue Basah Tradisional'}
             </h3>
           </div>
 
@@ -145,7 +176,7 @@ export default function CulinaryPage() {
                     {item.isGeneralDescription && (
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-300 text-[10px] font-semibold">
                         <Info className="w-3 h-3 text-stone-500" />
-                        <span>Deskripsi umum</span>
+                        <span>{isEn ? 'General description' : 'Deskripsi umum'}</span>
                       </span>
                     )}
                   </div>
@@ -165,10 +196,10 @@ export default function CulinaryPage() {
         <section className="space-y-6">
           <div>
             <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-gold-600 block mb-1">
-              OLEH-OLEH KHAS WARGA
+              {isEn ? 'LOCAL VILLAGE SOUVENIRS' : 'OLEH-OLEH KHAS WARGA'}
             </span>
             <h3 className="font-serif text-2xl sm:text-3xl font-bold text-forest-950">
-              Kue Kering, Camilan, & Kerupuk Ikan
+              {isEn ? 'Cookies, Snacks & Fish Crackers' : 'Kue Kering, Camilan, & Kerupuk Ikan'}
             </h3>
           </div>
 
@@ -194,7 +225,7 @@ export default function CulinaryPage() {
                     {item.isGeneralDescription && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-300 text-[10px] font-semibold">
                         <Info className="w-2.5 h-2.5 text-stone-500" />
-                        <span>Deskripsi umum</span>
+                        <span>{isEn ? 'General description' : 'Deskripsi umum'}</span>
                       </span>
                     )}
                   </div>
@@ -214,13 +245,17 @@ export default function CulinaryPage() {
         <section className="space-y-6">
           <div className="border-t border-stone-200 pt-10">
             <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-gold-600 block mb-1">
-              HASIL BUMI & HUTAN DESA
+              {isEn ? 'VILLAGE & FOREST HARVEST' : 'HASIL BUMI & HUTAN DESA'}
             </span>
             <h3 className="font-serif text-2xl sm:text-3xl font-bold text-forest-950">
-              Buah Nyiur, Madu Kelulut Saguntur, & Warisan 1990
+              {isEn
+                ? 'Fresh Coconuts, Kelulut Honey & 1990 Heritage Snacks'
+                : 'Buah Nyiur, Madu Kelulut Saguntur, & Warisan 1990'}
             </h3>
             <p className="text-xs sm:text-sm text-stone-600 font-light mt-1">
-              Kekayaan hasil alam dan kuliner tradisi pemukiman terpadu 1990 Desa Wisata Sangkuliman.
+              {isEn
+                ? 'Natural village harvests and heritage treats from the 1990 Sangkuliman community.'
+                : 'Kekayaan hasil alam dan kuliner tradisi pemukiman terpadu 1990 Desa Wisata Sangkuliman.'}
             </p>
           </div>
 
@@ -246,12 +281,12 @@ export default function CulinaryPage() {
                     {item.isGeneralDescription ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-300 text-[10px] font-semibold">
                         <Info className="w-3 h-3 text-stone-500" />
-                        <span>Deskripsi umum</span>
+                        <span>{isEn ? 'General description' : 'Deskripsi umum'}</span>
                       </span>
                     ) : !item.description ? (
                       <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-semibold">
                         <Clock className="w-3 h-3 text-amber-700" />
-                        <span>Deskripsi segera hadir</span>
+                        <span>{isEn ? 'Description coming soon' : 'Deskripsi segera hadir'}</span>
                       </div>
                     ) : null}
                   </div>
@@ -259,7 +294,7 @@ export default function CulinaryPage() {
                     {item.name}
                   </h4>
                   <p className="text-stone-600 text-xs sm:text-sm font-light leading-relaxed">
-                    {item.description || "Deskripsi segera hadir."}
+                    {item.description || (isEn ? 'Description coming soon.' : 'Deskripsi segera hadir.')}
                   </p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-stone-200/80 flex items-center justify-between">
@@ -278,7 +313,7 @@ export default function CulinaryPage() {
             
             <div className="text-center space-y-3">
               <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-gold-400 block">
-                SENTRA KAMPUNG NELAYAN
+                {isEn ? 'FISHING VILLAGE HUB' : 'SENTRA KAMPUNG NELAYAN'}
               </span>
               <h3 className="font-serif text-3xl sm:text-4xl font-bold">
                 {culinaryData.kedaiBmt.name}
@@ -301,8 +336,12 @@ export default function CulinaryPage() {
                       <Coffee className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="font-serif text-lg font-bold">Minuman Khas</h4>
-                      <p className="text-xs text-stone-300 font-light">Sajian segar di Kedai BMT</p>
+                      <h4 className="font-serif text-lg font-bold">
+                        {isEn ? 'Signature Drinks' : 'Minuman Khas'}
+                      </h4>
+                      <p className="text-xs text-stone-300 font-light">
+                        {isEn ? 'Freshly made at Kedai BMT' : 'Sajian segar di Kedai BMT'}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -321,7 +360,7 @@ export default function CulinaryPage() {
                       <p className="font-semibold text-sm text-gold-300">{d.name}</p>
                       {d.isGeneralDescription && (
                         <span className="px-2 py-0.5 rounded-full bg-white/10 text-stone-300 text-[10px]">
-                          Deskripsi umum
+                          {isEn ? 'General description' : 'Deskripsi umum'}
                         </span>
                       )}
                     </div>
@@ -337,8 +376,12 @@ export default function CulinaryPage() {
                     <ShoppingBag className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-serif text-lg font-bold">Suvenir & Kerajinan</h4>
-                    <p className="text-xs text-stone-300 font-light">Karya Pokdarwis & Warga</p>
+                    <h4 className="font-serif text-lg font-bold">
+                      {isEn ? 'Souvenirs & Crafts' : 'Suvenir & Kerajinan'}
+                    </h4>
+                    <p className="text-xs text-stone-300 font-light">
+                      {isEn ? 'Made by Pokdarwis & Locals' : 'Karya Pokdarwis & Warga'}
+                    </p>
                   </div>
                 </div>
                 <div className="space-y-3 pt-2 border-t border-forest-800">
@@ -372,7 +415,7 @@ export default function CulinaryPage() {
               <Home className="w-6 h-6" />
             </div>
             <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-gold-600 block">
-              AKOMODASI WARGA (13 HOMESTAY • 22 KAMAR)
+              {isEn ? 'LOCAL STAYS (13 HOMESTAYS • 22 ROOMS)' : 'AKOMODASI WARGA (13 HOMESTAY • 22 KAMAR)'}
             </span>
             <h3 className="font-serif text-2xl sm:text-3xl font-bold text-forest-950">
               {culinaryData.homestayInfo.title}
@@ -386,17 +429,19 @@ export default function CulinaryPage() {
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-forest-900 hover:bg-forest-800 text-white text-sm font-semibold transition-all shadow-md"
               >
                 <Home className="w-4 h-4 text-gold-300" />
-                <span>Lihat Daftar 13 Homestay Warga</span>
+                <span>{isEn ? 'See All 13 Local Homestays' : 'Lihat Daftar 13 Homestay Warga'}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <WhatsAppButton
-                destinationName="Homestay Warga Sangkuliman"
-                label="Tanyakan Homestay via WhatsApp"
+                destinationName={isEn ? 'Sangkuliman Local Homestays' : 'Homestay Warga Sangkuliman'}
+                label={isEn ? 'Ask About Homestays on WhatsApp' : 'Tanyakan Homestay via WhatsApp'}
                 variant="outline"
               />
             </div>
             <p className="text-[11px] text-stone-400 font-light">
-              * Dikelola bersama warga dan Kedai BMT tanpa perantara.
+              {isEn
+                ? '* Managed directly with local families and Kedai BMT with no middlemen.'
+                : '* Dikelola bersama warga dan Kedai BMT tanpa perantara.'}
             </p>
           </div>
         </section>

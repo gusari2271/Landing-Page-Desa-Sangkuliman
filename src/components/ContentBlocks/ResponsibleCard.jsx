@@ -1,12 +1,16 @@
 import React from 'react';
 import { ShieldCheck, AlertCircle } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function ResponsibleCard({
-  title = "Wisata Bertanggung Jawab",
+  title,
   items = [],
   className = "",
 }) {
+  const { isEn } = useLanguage();
   if (!items || items.length === 0) return null;
+
+  const effectiveTitle = title || (isEn ? 'Responsible Tourism' : 'Wisata Bertanggung Jawab');
 
   return (
     <div className={`max-w-4xl mx-auto my-8 px-4 sm:px-6 ${className}`}>
@@ -21,16 +25,18 @@ export default function ResponsibleCard({
             </div>
             <div>
               <span className="text-[10px] uppercase font-bold tracking-widest text-emerald-300 block">
-                ETIKA KONSERVASI & PELESTARIAN
+                {isEn ? 'NATURE CARE & WILDLIFE RULES' : 'ETIKA KONSERVASI & PELESTARIAN'}
               </span>
               <h3 className="font-serif text-xl sm:text-2xl font-bold text-white">
-                {title}
+                {effectiveTitle}
               </h3>
             </div>
           </div>
 
           <p className="text-xs sm:text-sm text-stone-300 font-light mb-6">
-            Demi menjaga kelestarian keragaman hayati dan rasa aman satwa alami, mohon mematuhi tata tertib berikut saat berwisata:
+            {isEn
+              ? 'To protect local wildlife and keep animals safe in their natural home, please follow these simple rules during your visit:'
+              : 'Demi menjaga kelestarian keragaman hayati dan rasa aman satwa alami, mohon mematuhi tata tertib berikut saat berwisata:'}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">

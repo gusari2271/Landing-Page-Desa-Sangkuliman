@@ -1,24 +1,23 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Bot, X, Send, Sparkles, MessageCircle, ExternalLink } from 'lucide-react';
-import { chatbotKnowledge, siteConfig, getWhatsAppUrl } from '../data/villageData';
-
-/**
- * PANDUAN INTEGRASI CHATBOT PIHAK KETIGA (Chatbase / Chatling / Tidio / Dify):
- * 1. Jika ingin menggunakan skrip eksternal (misal Chatbase / Chatling), ubah USE_EXTERNAL_SCRIPT ke `true`
- * 2. Masukkan URL skrip atau embed iframe pada variabel EXTERNAL_SCRIPT_URL di bawah.
- */
-const USE_EXTERNAL_SCRIPT = false;
-const EXTERNAL_SCRIPT_URL = "";
+import { Bot, X, Send, MessageCircle } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function ChatbotWidget() {
+  const { isEn, data } = useLanguage();
+  const { chatbotKnowledge, siteConfig, getWhatsAppUrl, getChatbotFallback } = data;
+
+  const welcomeMessage = {
+    sender: 'bot',
+    isWelcome: true,
+    text: isEn
+      ? 'Hello! Welcome to Sangkuliman Tourism Village. I can help answer questions about Mahakam dolphins, the Liang Ulu ferry, the best times to visit, homestays, and local food. What would you like to know?'
+      : 'Halo! Selamat datang di Desa Wisata Sangkuliman. Saya asisten cerdas desa yang siap menjawab seputar Pesut Mahakam, rute kapal feri Liang Ulu, waktu terbaik berkunjung, dan kuliner khas desa. Ada yang ingin Anda tanyakan?',
+    time: isEn ? 'Just now' : 'Baru saja',
+  };
+
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState([
-    {
-      sender: 'bot',
-      text: 'Halo! Selamat datang di Desa Wisata Sangkuliman. Saya asisten cerdas desa yang siap menjawab seputar Pesut Mahakam, rute kapal feri Liang Ulu, waktu terbaik berkunjung, dan kuliner khas desa. Ada yang ingin Anda tanyakan?',
-      time: 'Baru saja'
-    }
-  ]);
+  const [chatHistory, setChatHistory] = useState([]);
+  const messages = [welcomeMessage, ...chatHistory];
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const chatBottomRef = useRef(null);
@@ -28,40 +27,45 @@ export default function ChatbotWidget() {
     if (isOpen && chatBottomRef.current) {
       chatBottomRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [messages, isOpen, isTyping]);
+  }, [chatHistory, isOpen, isTyping]);
 
   // Handle Smart Response Simulator
   const handleSendMessage = (textToSend) => {
     const query = (textToSend || inputValue).trim();
     if (!query) return;
 
-    // Add user message
     const userMsg = {
       sender: 'user',
       text: query,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
-    setMessages((prev) => [...prev, userMsg]);
+    setChatHistory((prev) => [...prev, userMsg]);
     setInputValue('');
     setIsTyping(true);
 
-    // Simulate AI response logic based on authentic keywords
     setTimeout(() => {
       const lowerQuery = query.toLowerCase();
 
-      // Cek apakah pertanyaan tentang tarif, biaya, homestay, transportasi, atau jadwal kunjungan
-      const isPriceOrInquiry = ["harga", "biaya", "tarif", "paket", "tiket", "bayar", "homestay", "kamar", "menginap", "feri", "perahu", "gubang", "long boat", "jadwal", "tersedia", "ketersediaan"].some(kw => lowerQuery.includes(kw));
+      const isPriceOrInquiry = [
+        "harga", "biaya", "tarif", "paket", "tiket", "bayar", "homestay", "kamar", "menginap",
+        "feri", "perahu", "gubang", "long boat", "jadwal", "tersedia", "ketersediaan",
+        "price", "cost", "rate", "package", "room", "stay", "ferry", "boat", "schedule", "available"
+      ].some(kw => lowerQuery.includes(kw));
 
-      let matchedAnswer = chatbotKnowledge.find(item => 
+      let matchedAnswer = chatbotKnowledge.find(item =>
         item.keywords.some(kw => lowerQuery.includes(kw))
       );
 
-      let reply = matchedAnswer 
-        ? matchedAnswer.answer 
+      let reply = matchedAnswer
+        ? matchedAnswer.answer
+        : getChatbotFallback
+        ? getChatbotFallback(query)
+        : isEn
+        ? `Thank you for your question! For more details about "${query}", please message our Pokdarwis BMT team on WhatsApp at ${siteConfig.whatsappDisplay}.`
         : `Terima kasih atas pertanyaannya! Untuk informasi lebih lengkap mengenai "${query}", Anda dapat menanyakan langsung kepada pengurus Pokdarwis BMT via WhatsApp resmi kami di nomor ${siteConfig.whatsappDisplay}.`;
 
-      setMessages((prev) => [
+      setChatHistory((prev) => [
         ...prev,
         {
           sender: 'bot',
@@ -74,13 +78,21 @@ export default function ChatbotWidget() {
     }, 800);
   };
 
-  const quickQuestions = [
-    'Berapa tarif Homestay & jumlah kamarnya?',
-    'Berapa tarif Feri, Perahu Gubang & Paket Susur?',
-    'Bagaimana cara melihat Pesut Mahakam?',
-    'Kapan waktu terbaik berkunjung?',
-    'Apa saja kuliner khas desa?',
-  ];
+  const quickQuestions = isEn
+    ? [
+        'What are the homestay rates & room counts?',
+        'What are the ferry, boat & tour rates?',
+        'How can I see the Mahakam Dolphins?',
+        'When is the best time to visit?',
+        'What local food should I try?',
+      ]
+    : [
+        'Berapa tarif Homestay & jumlah kamarnya?',
+        'Berapa tarif Feri, Perahu Gubang & Paket Susur?',
+        'Bagaimana cara melihat Pesut Mahakam?',
+        'Kapan waktu terbaik berkunjung?',
+        'Apa saja kuliner khas desa?',
+      ];
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
@@ -100,16 +112,18 @@ export default function ChatbotWidget() {
               </div>
               <div>
                 <h4 className="font-serif text-sm font-bold text-white flex items-center gap-1.5">
-                  <span>Asisten AI Sangkuliman</span>
+                  <span>{isEn ? 'Sangkuliman AI Assistant' : 'Asisten AI Sangkuliman'}</span>
                   <span className="px-1.5 py-0.2 text-[9px] bg-gold-500/20 text-gold-300 rounded-full">Pokdarwis BMT</span>
                 </h4>
-                <p className="text-[11px] text-stone-300 font-light">Informasi resmi Desa Wisata Sangkuliman</p>
+                <p className="text-[11px] text-stone-300 font-light">
+                  {isEn ? 'Official Sangkuliman Village Info' : 'Informasi resmi Desa Wisata Sangkuliman'}
+                </p>
               </div>
             </div>
 
             <button
               onClick={() => setIsOpen(false)}
-              aria-label="Tutup Chat"
+              aria-label={isEn ? 'Close Chat' : 'Tutup Chat'}
               className="p-1.5 rounded-full hover:bg-forest-900 text-stone-300 hover:text-white transition-colors"
             >
               <X className="w-5 h-5" />
@@ -147,7 +161,7 @@ export default function ChatbotWidget() {
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors"
                       >
                         <MessageCircle className="w-3.5 h-3.5" />
-                        <span>Hubungi via WhatsApp</span>
+                        <span>{isEn ? 'Chat on WhatsApp' : 'Hubungi via WhatsApp'}</span>
                       </a>
                     </div>
                   )}
@@ -168,7 +182,7 @@ export default function ChatbotWidget() {
                 <div className="w-2 h-2 rounded-full bg-forest-700 animate-bounce"></div>
                 <div className="w-2 h-2 rounded-full bg-forest-700 animate-bounce [animation-delay:0.2s]"></div>
                 <div className="w-2 h-2 rounded-full bg-forest-700 animate-bounce [animation-delay:0.4s]"></div>
-                <span>Asisten sedang mengetik...</span>
+                <span>{isEn ? 'Assistant is typing...' : 'Asisten sedang mengetik...'}</span>
               </div>
             )}
             <div ref={chatBottomRef}></div>
@@ -199,12 +213,16 @@ export default function ChatbotWidget() {
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Tanya pesut, akses Liang Ulu, kuliner..."
+              placeholder={
+                isEn
+                  ? 'Ask about dolphins, ferry, local food...'
+                  : 'Tanya pesut, akses Liang Ulu, kuliner...'
+              }
               className="flex-1 px-3.5 py-2 rounded-full bg-cream-100 border border-stone-300 text-xs sm:text-sm focus:outline-none focus:border-forest-800 text-stone-800"
             />
             <button
               type="submit"
-              aria-label="Kirim Pesan"
+              aria-label={isEn ? 'Send Message' : 'Kirim Pesan'}
               disabled={!inputValue.trim()}
               className="w-9 h-9 rounded-full bg-forest-900 hover:bg-forest-800 disabled:opacity-40 text-gold-400 flex items-center justify-center transition-colors shrink-0"
             >
@@ -218,7 +236,7 @@ export default function ChatbotWidget() {
       {/* Floating Toggle Bubble Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Buka Asisten AI Chatbot"
+        aria-label={isEn ? 'Open AI Chatbot Assistant' : 'Buka Asisten AI Chatbot'}
         className="group relative flex items-center gap-2.5 px-4 py-3 rounded-full bg-forest-900 hover:bg-forest-800 text-white shadow-card-hover border border-forest-700/60 transition-all duration-300 hover:scale-105"
       >
         <div className="relative">
@@ -230,7 +248,9 @@ export default function ChatbotWidget() {
           )}
         </div>
         <div className="text-left hidden sm:block">
-          <span className="block text-xs font-bold leading-none text-gold-300">Tanya Asisten Desa</span>
+          <span className="block text-xs font-bold leading-none text-gold-300">
+            {isEn ? 'Ask Village Assistant' : 'Tanya Asisten Desa'}
+          </span>
           <span className="block text-[10px] text-stone-300 font-light mt-0.5">Pokdarwis BMT</span>
         </div>
       </button>
